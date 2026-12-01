@@ -239,10 +239,18 @@ export function PalModal({
           )}
         </div>
 
+        <dl className="stats-grid">
+          <div><dt>HP</dt><dd>{pal.hp}</dd></div>
+          <div><dt>Attack</dt><dd>{pal.attack}</dd></div>
+          <div><dt>Defence</dt><dd>{pal.defense}</dd></div>
+          <div><dt>Speed</dt><dd>{pal.speed}</dd></div>
+        </dl>
+
         <div className="release-editor">
           {!confirmRelease ? (
             <button
               type="button"
+              className="primary-button"
               onClick={() => {
                 setConfirmRelease(true);
                 setReleaseError("");
@@ -296,13 +304,6 @@ export function PalModal({
             </div>
           )}
         </div>
-
-        <dl className="stats-grid">
-          <div><dt>HP</dt><dd>{pal.hp}</dd></div>
-          <div><dt>Attack</dt><dd>{pal.attack}</dd></div>
-          <div><dt>Defence</dt><dd>{pal.defense}</dd></div>
-          <div><dt>Speed</dt><dd>{pal.speed}</dd></div>
-        </dl>
       </section>
     </div>
   );

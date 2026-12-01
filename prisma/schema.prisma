@@ -194,3 +194,16 @@ model HalloweenEventProgress {
   @@unique([playerId, eventYear])
   @@index([eventYear])
 }
+
+model ChristmasEventProgress {
+  id            String   @id @default(uuid())
+  playerId      String
+  eventYear     Int
+  catches       Int      @default(0)
+  rewardClaimed Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([playerId, eventYear])
+  @@index([eventYear])
+}

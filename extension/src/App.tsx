@@ -34,7 +34,7 @@ type InstallState = "installing" | "success" | "error";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>("pals");
-  const [inventorySection, setInventorySection] = useState<"items" | "shop">("items");
+  const [inventorySection, setInventorySection] = useState<"items" | "shop" | "crafting">("items");
   const [profile, setProfile] = useState<PlayerSummary | null>(null);
   const [partnerPalId, setPartnerPalId] = useState<string | null>(null);
   const [pals, setPals] = useState<Pal[]>([]);
@@ -45,6 +45,9 @@ export default function App() {
   const [selectedPal, setSelectedPal] = useState<Pal | null>(null);
   const [query, setQuery] = useState("");
   const [luckyOnly, setLuckyOnly] = useState(false);
+  const [paldexFilter, setPaldexFilter] = useState<
+  "all" | "caught" | "uncaught" | "lucky"
+  >("all");
   const [palSort, setPalSort] = useState<"latest" | "id" | "name" | "level">("latest");
   const [palSortDirection, setPalSortDirection] = useState<"asc" | "desc">("asc");
   const [state, setState] = useState<LoadState>("loading");
@@ -59,13 +62,33 @@ const [shopQuantities, setShopQuantities] = useState({
   hyper: 1
 });
 
+const [craftQuantities, setCraftQuantities] = useState({
+  pal: 1,
+  mega: 1,
+  giga: 1,
+  hyper: 1
+});
+
+const [craftingBusy, setCraftingBusy] = useState<string | null>(null);
+
 const [expedition, setExpedition] =
   useState<ExpeditionStatusResponse>({ active: false });
 
 const [expeditionPalId, setExpeditionPalId] = useState("");
+const [expeditionQuery, setExpeditionQuery] = useState("");
 const [expeditionMessage, setExpeditionMessage] = useState("");
 const [expeditionBusy, setExpeditionBusy] = useState(false);
+const [showExpeditionModal, setShowExpeditionModal] = useState(false);
+const [expeditionDifficulty, setExpeditionDifficulty] =
+  useState<"normal" | "hard">("normal");
 const [expeditionNow, setExpeditionNow] = useState(Date.now());
+useEffect(() => {
+  const interval = window.setInterval(() => {
+    setExpeditionNow(Date.now());
+  }, 1000);
+
+  return () => window.clearInterval(interval);
+}, []);
 const [manualBusy, setManualBusy] = useState(false);
 const [manualMessage, setManualMessage] = useState("");
 
@@ -192,9 +215,22 @@ const loadExpedition = useCallback(async () => {
   }
 }, []);
 
-const sendExpedition = useCallback(async () => {
+const sendExpedition = useCallback(async (
+  difficulty: "normal" | "hard"
+) => {
   if (!expeditionPalId) {
     setExpeditionMessage("Select a Pal first.");
+    return;
+  }
+
+  const selectedPal = pals.find((pal) => pal.id === expeditionPalId);
+  if (!selectedPal) {
+    setExpeditionMessage("That Pal could not be found. Please refresh.");
+    return;
+  }
+
+  if (difficulty === "hard" && selectedPal.level < 40) {
+    setExpeditionMessage("Your Pal must be at least level 40 for a Hard Expedition.");
     return;
   }
 
@@ -203,11 +239,14 @@ const sendExpedition = useCallback(async () => {
 
   try {
     const result = await extensionApi.sendExpedition(
-      expeditionPalId
+      expeditionPalId,
+      difficulty
     );
 
     setExpeditionMessage(result.message);
     setExpeditionPalId("");
+    setShowExpeditionModal(false);
+    setExpeditionDifficulty("normal");
 
     await loadExpedition();
   } catch (sendError) {
@@ -219,7 +258,7 @@ const sendExpedition = useCallback(async () => {
   } finally {
     setExpeditionBusy(false);
   }
-}, [expeditionPalId, loadExpedition]);
+}, [expeditionPalId, pals, loadExpedition]);
 
 const claimExpedition = useCallback(async () => {
   setExpeditionBusy(true);
@@ -232,9 +271,13 @@ const claimExpedition = useCallback(async () => {
       `${result.species} returned with ` +
         `${result.coinReward} coins, ` +
         `${result.palSphereReward} Pal Spheres, ` +
+        `${result.megaSphereReward} Mega Spheres, ` +
         `${result.paldiumReward} Paldium, ` +
-        `${result.woodReward} Wood and ` +
-        `${result.stoneReward} Stone!`
+        `${result.woodReward} Wood, ` +
+        `${result.stoneReward} Stone, ` +
+        `${result.trainingManualSReward} Training Manual S, ` +
+        `${result.trainingManualMReward} Training Manual M and ` +
+        `${result.palXpReward} Pal XP!`
     );
 
     await loadData();
@@ -378,6 +421,44 @@ const filteredPals = useMemo(() => {
   });
 }, [luckyOnly, pals, paldex, palSort, palSortDirection, query]);
 
+const filteredExpeditionPals = useMemo(() => {
+  const value = expeditionQuery.trim().toLowerCase();
+
+  return pals.filter(
+    (pal) =>
+      pal.species.toLowerCase().includes(value) ||
+      (pal.nickname ?? "").toLowerCase().includes(value)
+  );
+}, [pals, expeditionQuery]);
+
+const filteredPaldexEntries = useMemo(() => {
+  if (!paldex) return [];
+
+  // Remove duplicate species from the Paldeck.
+  const uniqueEntries = Array.from(
+    new Map(
+      paldex.entries.map((entry) => [
+        entry.species.trim().toLowerCase(),
+        entry
+      ])
+    ).values()
+  );
+
+  switch (paldexFilter) {
+    case "caught":
+      return uniqueEntries.filter((entry) => entry.discovered);
+
+    case "uncaught":
+      return uniqueEntries.filter((entry) => !entry.discovered);
+
+    case "lucky":
+      return uniqueEntries.filter((entry) => entry.hasLucky);
+
+    case "all":
+    default:
+      return uniqueEntries;
+  }
+}, [paldex, paldexFilter]);
 console.log(
   "[PAL SORT]",
   palSort,
@@ -496,9 +577,14 @@ const expeditionFinished =
     );
   }
 
+const partnerPal = pals.find((pal) => pal.id === partnerPalId);
+const selectedExpeditionPal = pals.find(
+  (pal) => pal.id === expeditionPalId
+);
+
 console.log("[APP] activeTab:", activeTab);
 
-  return (
+return (
     <main className="app-shell">
       <TopNav
         activeTab={activeTab}
@@ -577,8 +663,49 @@ console.log("[APP] activeTab:", activeTab);
               <div><span>XP</span><strong>{profile.xp} / {profile.xpNeeded}</strong></div>
               <progress value={profile.xp} max={profile.xpNeeded} />
             </div>
+
+
+<div className="partner-pal-profile">
+  <h2>Partner Pal</h2>
+
+  {partnerPal ? (
+    <>
+      <div className="partner-pal-profile-info">
+        <img
+          src={getPalImage(partnerPal.species)}
+          alt={partnerPal.species}
+          className="partner-pal-profile-image"
+        />
+
+        <div>
+          <h3>{partnerPal.nickname || partnerPal.species}</h3>
+          <p>Level {partnerPal.level}</p>
+        </div>
+      </div>
+
+      <div className="xp-block">
+        <div>
+          <span>Pal XP</span>
+          <strong>
+           {Math.min(Number(partnerPal.palXp) || 0, partnerPal.level * 100).toLocaleString()}
+            {" / "}
+            {(partnerPal.level * 100).toLocaleString()} XP
+          </strong>
+        </div>
+        <progress
+          value={Math.min(Number(partnerPal.palXp) || 0, partnerPal.level * 100)}
+          max={partnerPal.level * 100}
+        />
+      </div>
+    </>
+  ) : (
+    <p>You haven't selected a Partner Pal yet.</p>
+  )}
+</div>
           </>
         )}
+
+
 
 {activeTab === "inventory" && (
   <>
@@ -600,6 +727,15 @@ console.log("[APP] activeTab:", activeTab);
       >
         Shop
       </button>
+
+<button
+  type="button"
+  className={inventorySection === "crafting" ? "nav-button active" : "nav-button"}
+  onClick={() => setInventorySection("crafting")}
+>
+  Crafting
+</button>
+
     </div>
 
     {inventorySection === "items" && (
@@ -860,6 +996,108 @@ console.log("[APP] activeTab:", activeTab);
   </>
 )}
 
+{inventorySection === "crafting" && (
+  <>
+    <h2>Crafting</h2>
+
+    <h3>Your Materials</h3>
+    <div className="inventory-list">
+      {[
+        { name: "Paldium", amount: profile.paldium, image: "paldium-fragment.webp" },
+        { name: "Wood", amount: profile.wood, image: "wood.webp" },
+        { name: "Stone", amount: profile.stone, image: "stone.webp" }
+      ].map((material) => (
+        <article key={material.name} className="inventory-item">
+          <div className="inventory-item-info">
+            <img
+              src={inventoryImage(material.image)}
+              alt={material.name}
+              className="inventory-item-image"
+            />
+            <span>{material.name}</span>
+          </div>
+          <strong>{material.amount}</strong>
+        </article>
+      ))}
+    </div>
+
+    <h3>Sphere Recipes</h3>
+    <div className="inventory-list">
+      {[
+        { id: "pal", name: "Pal Sphere", paldium: 1, wood: 0, stone: 0 },
+        { id: "mega", name: "Mega Sphere", paldium: 1, wood: 2, stone: 2 },
+        { id: "giga", name: "Giga Sphere", paldium: 2, wood: 4, stone: 4 },
+        { id: "hyper", name: "Hyper Sphere", paldium: 3, wood: 5, stone: 5 }
+      ].map((item) => (
+        <article key={item.id} className="shop-item">
+          <div className="shop-item-info">
+            <img
+              src={inventoryImage(`${item.id}-sphere.webp`)}
+              alt={item.name}
+              className="shop-item-image"
+            />
+            <div>
+              <span>{item.name}</span>
+              <strong>
+                {item.paldium} Paldium · {item.wood} Wood · {item.stone} Stone
+              </strong>
+            </div>
+          </div>
+
+          <div className="shop-controls">
+            <input
+              type="number"
+              min="1"
+              max="100"
+              value={craftQuantities[item.id as keyof typeof craftQuantities]}
+              onChange={(event) => {
+                const value = Math.min(
+                  100,
+                  Math.max(1, Number(event.target.value) || 1)
+                );
+                setCraftQuantities((current) => ({
+                  ...current,
+                  [item.id]: value
+                }));
+              }}
+            />
+
+            <button
+              className="primary-button"
+              disabled={craftingBusy !== null}
+              onClick={async () => {
+                const sphereType = item.id as "pal" | "mega" | "giga" | "hyper";
+
+                try {
+                  setCraftingBusy(item.id);
+                  setError("");
+                  await extensionApi.craftSphere(
+                    sphereType,
+                    craftQuantities[sphereType]
+                  );
+                  await loadData();
+                } catch (craftError) {
+                  setError(
+                    craftError instanceof Error
+                      ? craftError.message
+                      : `Unable to craft ${item.name}`
+                  );
+                } finally {
+                  setCraftingBusy(null);
+                }
+              }}
+            >
+              {craftingBusy === item.id ? "Crafting..." : "Craft"}
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    {error && <p className="error-text">{error}</p>}
+  </>
+)}
+
   </>
 )}
 
@@ -869,40 +1107,45 @@ console.log("[APP] activeTab:", activeTab);
 
     {!expedition.active && (
       <>
-        <p>Send one of your Pals exploring for 1 hour.</p>
+        <p>Choose a Pal and select an expedition difficulty.</p>
 
-        <div className="inventory-list">
-          <article>
-            <span>Select Pal</span>
+       <input
+  type="search"
+  className="expedition-search"
+  placeholder="Search your Pals..."
+  value={expeditionQuery}
+  onChange={(event) => setExpeditionQuery(event.target.value)}
+/>
 
-            <select
-              value={expeditionPalId}
-              onChange={(event) =>
-                setExpeditionPalId(event.target.value)
-              }
-            >
-              <option value="">Choose a Pal</option>
-
-              {pals.map((pal) => (
-  <option key={pal.id} value={pal.id}>
-    {pal.shiny ? "✨ " : ""}
-    {pal.nickname?.trim()
-      ? `${pal.nickname.trim()} (${pal.species})`
-      : pal.species} — Lv. {pal.level}
-  </option>
-))}
-            </select>
-          </article>
-        </div>
+<div className="expedition-pal-scroll">
+  <div className="pal-grid expedition-pal-grid">
+    {filteredExpeditionPals.length > 0 ? (
+      filteredExpeditionPals.map((pal) => (
+        <PalCard
+          key={pal.id}
+          pal={pal}
+          selected={expeditionPalId === pal.id}
+          onSelect={(selectedPal) =>
+            setExpeditionPalId(selectedPal.id)
+          }
+          isPartner={partnerPalId === pal.id}
+        />
+      ))
+    ) : (
+      <p>No Pals found.</p>
+    )}
+  </div>
+</div>
 
         <button
           className="primary-button"
           disabled={!expeditionPalId || expeditionBusy}
-          onClick={() => void sendExpedition()}
+          onClick={() => {
+            setExpeditionDifficulty("normal");
+            setShowExpeditionModal(true);
+          }}
         >
-          {expeditionBusy
-            ? "Sending..."
-            : "Send on Expedition"}
+          Send on Expedition
         </button>
 
         <div className="summary-grid">
@@ -944,6 +1187,13 @@ console.log("[APP] activeTab:", activeTab);
             <strong>
               {expedition.expedition.shiny ? "✨ " : ""}
               {expedition.expedition.species}
+            </strong>
+          </article>
+
+          <article>
+            <span>Difficulty</span>
+            <strong>
+              {expedition.expedition.difficulty === "hard" ? "Hard" : "Normal"}
             </strong>
           </article>
 
@@ -1001,8 +1251,32 @@ console.log("[APP] activeTab:", activeTab);
               <article><span>Lucky Species</span><strong>{paldex.luckySpecies}</strong></article>
             </div>
 
+            <div className="paldex-filters">
+              {[
+                { value: "all", label: "All" },
+                { value: "caught", label: "Caught" },
+                { value: "uncaught", label: "Uncaught" },
+                { value: "lucky", label: "Lucky" }
+              ].map((filter) => (
+                <button
+                  key={filter.value}
+                  type="button"
+                  className={
+                    paldexFilter === filter.value
+                      ? "nav-button active"
+                      : "nav-button"
+                  }
+                  onClick={() =>
+                    setPaldexFilter(filter.value as typeof paldexFilter)
+                  }
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+
 <div className="paldex-grid">
-  {paldex.entries.map((entry) => {
+  {filteredPaldexEntries.map((entry) => {
     const imageUrl = getPalImage(entry.species);
 
     return (
@@ -1104,6 +1378,127 @@ console.log("[APP] activeTab:", activeTab);
 )}
 
       </section>
+
+{showExpeditionModal && selectedExpeditionPal && (
+  <div
+    role="presentation"
+    onClick={() => {
+      if (!expeditionBusy) setShowExpeditionModal(false);
+    }}
+    style={{
+      position: "fixed",
+      inset: 0,
+      zIndex: 1000,
+      background: "rgba(0, 0, 0, 0.78)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "20px"
+    }}
+  >
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="expedition-modal-title"
+      onClick={(event) => event.stopPropagation()}
+      style={{
+        width: "min(100%, 440px)",
+        maxHeight: "90vh",
+        overflowY: "auto",
+        background: "#171923",
+        color: "#fff",
+        border: "1px solid #45495a",
+        borderRadius: "16px",
+        padding: "24px",
+        boxShadow: "0 18px 60px rgba(0,0,0,.55)"
+      }}
+    >
+      <h2 id="expedition-modal-title">Choose Expedition Difficulty</h2>
+      <p>
+        Sending <strong>{selectedExpeditionPal.nickname || selectedExpeditionPal.species}</strong>
+        {" "} (Level {selectedExpeditionPal.level})
+      </p>
+
+      <button
+        type="button"
+        className={expeditionDifficulty === "normal" ? "primary-button" : "nav-button"}
+        style={{ width: "100%", marginBottom: "12px", textAlign: "left" }}
+        onClick={() => setExpeditionDifficulty("normal")}
+      >
+        <strong>Normal Expedition</strong>
+        <br />
+        <small>1 hour · Current standard rewards</small>
+      </button>
+
+      <button
+        type="button"
+        disabled={selectedExpeditionPal.level < 40}
+        className={expeditionDifficulty === "hard" ? "primary-button" : "nav-button"}
+        style={{
+          width: "100%",
+          marginBottom: "12px",
+          textAlign: "left",
+          opacity: selectedExpeditionPal.level < 40 ? 0.5 : 1
+        }}
+        onClick={() => setExpeditionDifficulty("hard")}
+      >
+        <strong>Hard Expedition</strong>
+        <br />
+        <small>
+          2 hours · Level 40 required · Guaranteed success
+        </small>
+      </button>
+
+      {expeditionDifficulty === "hard" ? (
+        <div className="summary-grid">
+          <article><span>Coins</span><strong>100–250</strong></article>
+          <article><span>Mega Spheres</span><strong>1–5</strong></article>
+          <article><span>Paldium</span><strong>5–12</strong></article>
+          <article><span>Wood</span><strong>5–12</strong></article>
+          <article><span>Stone</span><strong>5–12</strong></article>
+          <article><span>Training Manual S</span><strong>0–3</strong></article>
+          <article><span>Training Manual M</span><strong>5% chance</strong></article>
+          <article><span>Pal XP</span><strong>200</strong></article>
+        </div>
+      ) : (
+        <p>
+          Normal rewards: 25–100 Coins, 0–3 Pal Spheres, 1–5 Paldium,
+          0–5 Wood and 0–5 Stone.
+        </p>
+      )}
+
+      {selectedExpeditionPal.level < 40 && (
+        <p className="error-text">
+          This Pal needs to reach level 40 before it can enter a Hard Expedition.
+        </p>
+      )}
+
+      <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+        <button
+          type="button"
+          className="nav-button"
+          style={{ flex: 1 }}
+          disabled={expeditionBusy}
+          onClick={() => setShowExpeditionModal(false)}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="primary-button"
+          style={{ flex: 1 }}
+          disabled={
+            expeditionBusy ||
+            (expeditionDifficulty === "hard" && selectedExpeditionPal.level < 40)
+          }
+          onClick={() => void sendExpedition(expeditionDifficulty)}
+        >
+          {expeditionBusy ? "Sending..." : "Confirm"}
+        </button>
+      </div>
+    </section>
+  </div>
+)}
 
 <PalModal
   pal={selectedPal}

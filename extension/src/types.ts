@@ -12,6 +12,7 @@ export interface Pal {
   species: string;
   nickname: string | null;
   level: number;
+  palXp: number;
   shiny: boolean;
   type1: string | null;
   type2: string | null;

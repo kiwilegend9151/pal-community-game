@@ -1,3 +1,7 @@
+///////////////////
+//  Base Dex    //
+//////////////////
+
 export const monsterTemplates = [
     {
         species: "Lamball",
@@ -3170,7 +3174,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Faleris",
+        species: "Faleris",
         hp: 105,
         attack: 110,
         defense: 115,
@@ -3181,7 +3185,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Faleris Aqua",
+        species: "Faleris Aqua",
         hp: 110,
         attack: 110,
         defense: 115,
@@ -3192,7 +3196,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Shadowbeak",
+        species: "Shadowbeak",
         hp: 120,
         attack: 120,
         defense: 140,
@@ -3214,7 +3218,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Selyne",
+        species: "Selyne",
         hp: 130,
         attack: 115,
         defense: 110,
@@ -3236,7 +3240,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Shaolong",
+        species: "Shaolong",
         hp: 140,
         attack: 135,
         defense: 120,
@@ -3247,7 +3251,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Silvance",
+        species: "Silvance",
         hp: 140,
         attack: 120,
         defense: 110,
@@ -3258,7 +3262,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Dandilord",
+        species: "Dandilord",
         hp: 125,
         attack: 135,
         defense: 110,
@@ -3269,7 +3273,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Bellanoir",
+        species: "Bellanoir",
         hp: 120,
         attack: 150,
         defense: 100,
@@ -3280,7 +3284,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Bellanoir Libero",
+        species: "Bellanoir Libero",
         hp: 120,
         attack: 150,
         defense: 100,
@@ -3291,7 +3295,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Xenolord",
+        species: "Xenolord",
         hp: 130,
         attack: 120,
         defense: 120,
@@ -3302,7 +3306,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Hartalis",
+        species: "Hartalis",
         hp: 135,
         attack: 130,
         defense: 100,
@@ -3313,7 +3317,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: " Paladius",
+        species: "Paladius",
         hp: 130,
         attack: 120,
         defense: 145,
@@ -3324,7 +3328,7 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
     {
-        species: " Necromus",
+        species: "Necromus",
         hp: 130,
         attack: 145,
         defense: 120,
@@ -3335,7 +3339,7 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
     {
-        species: " Frostallion",
+        species: "Frostallion",
         hp: 140,
         attack: 140,
         defense: 120,
@@ -3357,7 +3361,7 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
     {
-        species: " Frostallion Noct",
+        species: "Frostallion Noct",
         hp: 140,
         attack: 140,
         defense: 135,
@@ -3368,7 +3372,7 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
     {
-        species: " Neptilius",
+        species: "Neptilius",
         hp: 105,
         attack: 145,
         defense: 125,
@@ -3379,7 +3383,7 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
     {
-        species: "Jetragon ",
+        species: "Jetragon",
         hp: 115,
         attack: 140,
         defense: 120,
@@ -3390,7 +3394,7 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
     {
-        species: "Cyber Jetragon ",
+        species: "Cyber Jetragon",
         hp: 115,
         attack: 140,
         defense: 120,
@@ -3401,7 +3405,7 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
     {
-        species: "Panthalus ",
+        species: "Panthalus",
         hp: 180,
         attack: 120,
         defense: 200,
@@ -3412,6 +3416,290 @@ export const monsterTemplates = [
         rarity: "Mythical"
     },
 
+///////////////////
+// Terraria Pals //
+//////////////////
+
+    {
+        species: "Green Slime",
+        hp: 65,
+        attack: 100,
+        defense: 80,
+        speed: 10,
+	paldeck: "205",
+	type1: "Grass",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Blue Slime",
+        hp: 70,
+        attack: 100,
+        defense: 80,
+        speed: 10,
+	paldeck: "206",
+	type1: "Water",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Red Slime",
+        hp: 70,
+        attack: 100,
+        defense: 85,
+        speed: 10,
+	paldeck: "207",
+	type1: "Fire",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Purple Slime",
+        hp: 75,
+        attack: 100,
+        defense: 80,
+        speed: 10,
+	paldeck: "208",
+	type1: "Dark",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Illuminant Slime",
+        hp: 80,
+        attack: 100,
+        defense: 85,
+        speed: 10,
+	paldeck: "209",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Rainbow Slime",
+        hp: 105,
+        attack: 100,
+        defense: 105,
+        speed: 10,
+	paldeck: "210",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Enchanted Sword",
+        hp: 95,
+        attack: 100,
+        defense: 90,
+        speed: 10,
+	paldeck: "211",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Epic"
+    },
+
+///////////////////
+// Festive Pals  //
+//////////////////
+
+    {
+        species: "Festive Woolipop ",
+        hp: 70,
+        attack: 70,
+        defense: 90,
+        speed: 10,
+	paldeck: "039A",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Polapup ",
+        hp: 95,
+        attack: 105,
+        defense: 105,
+        speed: 10,
+	paldeck: "072A",
+	type1: "Ice",
+	type2: "Water",
+        rarity: "Rare"
+    },
+    {
+        species: "Festive Lamball",
+        hp: 70,
+        attack: 70,
+        defense: 70,
+        speed: 10,
+	paldeck: "001A",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Herbil",
+        hp: 80,
+        attack: 75,
+        defense: 75,
+        speed: 10,
+	paldeck: "010A",
+	type1: "Neutral",
+	type2: "Grass",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Daedream",
+        hp: 70,
+        attack: 75,
+        defense: 60,
+        speed: 10,
+	paldeck: "022A",
+	type1: "Dark",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Croajiro",
+        hp: 80,
+        attack: 100,
+        defense: 85,
+        speed: 10,
+	paldeck: "009A1",
+	type1: "Water",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Chikipi",
+        hp: 60,
+        attack: 60,
+        defense: 60,
+        speed: 10,
+	paldeck: "003A",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Relaxaurus",
+        hp: 120,
+        attack: 115,
+        defense: 110,
+        speed: 10,
+	paldeck: "094A1",
+	type1: "Dragon",
+	type2: "Water",
+        rarity: "Epic"
+    },
+    {
+        species: "Festive Dumud",
+        hp: 100,
+        attack: 70,
+        defense: 95,
+        speed: 10,
+	paldeck: "109A",
+	type1: "Ground",
+	type2: "",
+        rarity: "Rare"
+    },
+    {
+        species: "Festive Depresso",
+        hp: 70,
+        attack: 70,
+        defense: 70,
+        speed: 10,
+	paldeck: "016A",
+	type1: "Dark",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Wispaw",
+        hp: 85,
+        attack: 95,
+        defense: 70,
+        speed: 10,
+	paldeck: "050A",
+	type1: "Dark",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Festive Hoodle",
+        hp: 70,
+        attack: 85,
+        defense: 80,
+        speed: 10,
+	paldeck: "166A",
+	type1: "Dark",
+	type2: "",
+        rarity: "Rare"
+    },
+    {
+        species: "Festive Fuack",
+        hp: 60,
+        attack: 80,
+        defense: 60,
+        speed: 10,
+	paldeck: "005A",
+	type1: "Water",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Muffly",
+        hp: 60,
+        attack: 80,
+        defense: 55,
+        speed: 10,
+	paldeck: "059A",
+	type1: "Ice",
+	type2: "",
+        rarity: "Rare"
+    },
+    {
+        species: "Festive Mozzarina",
+        hp: 90,
+        attack: 50,
+        defense: 80,
+        speed: 10,
+	paldeck: "040A",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Flopie",
+        hp: 75,
+        attack: 65,
+        defense: 70,
+        speed: 10,
+	paldeck: "077A",
+	type1: "Grass",
+	type2: "",
+        rarity: "Rare"
+    },
+    {
+        species: "Festive Amione",
+        hp: 65,
+        attack: 70,
+        defense: 65,
+        speed: 10,
+	paldeck: "047A",
+	type1: "Water",
+	type2: "",
+        rarity: "Rare"
+    },
+    {
+        species: "Festive Jetragon",
+        hp: 115,
+        attack: 140,
+        defense: 120,
+        speed: 10,
+	paldeck: "202A1",
+	type1: "Dragon",
+	type2: "",
+        rarity: "Mythical"
+    },
 
 
 ];

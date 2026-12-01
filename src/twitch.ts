@@ -39,6 +39,27 @@ const HALLOWEEN_PALS = [
     "Fortune Bringer Lyleen"
 ];
 
+const CHRISTMAS_EVENT_START_MONTH = 12;
+const CHRISTMAS_EVENT_START_DAY = 1;
+const CHRISTMAS_EVENT_END_MONTH = 12;
+const CHRISTMAS_EVENT_END_DAY = 30;
+
+const CHRISTMAS_CATCH_TARGET = 50;
+const CHRISTMAS_SPAWN_CHANCE = 0.40;
+
+const CHRISTMAS_REWARD_SPECIES = "Festive Jetragon";
+
+const CHRISTMAS_SPECIAL_PALS = [
+    // Terraria Pals
+    "Green Slime",
+    "Blue Slime",
+    "Red Slime",
+    "Purple Slime",
+    "Illuminant Slime",
+    "Rainbow Slime",
+    "Enchanted Sword"
+];
+
 export function getActiveMonsterForStreamer(channelName: string) {
     const normalizedChannel = normalizeChannel(channelName);
     const monster = activeMonsters.get(normalizedChannel);
@@ -117,6 +138,80 @@ function getUKCalendarYear(date = new Date()): number {
     return Number(year);
 }
 
+function isChristmasEventActive() {
+    const now = new Date();
+
+    const ukDate = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/London",
+        day: "numeric",
+        month: "numeric"
+    }).formatToParts(now);
+
+    const day = Number(ukDate.find(part => part.type === "day")?.value);
+    const month = Number(ukDate.find(part => part.type === "month")?.value);
+
+    return (
+        month === CHRISTMAS_EVENT_START_MONTH &&
+        day >= CHRISTMAS_EVENT_START_DAY &&
+        day <= CHRISTMAS_EVENT_END_DAY
+    );
+}
+
+function isChristmasPal(template: MonsterTemplate): boolean {
+    const species = template.species.trim().toLowerCase();
+
+    const isIceType =
+        template.type1?.trim().toLowerCase() === "ice" ||
+        template.type2?.trim().toLowerCase() === "ice";
+
+    const isSpecialVariant = CHRISTMAS_SPECIAL_PALS.some(
+        pal => pal.trim().toLowerCase() === species
+    );
+
+    const isFestivePal = species.startsWith("festive ");
+
+    return isIceType || isSpecialVariant || isFestivePal;
+}
+
+function getChristmasMonster(): MonsterTemplate {
+    const roll = Math.random() * 100;
+
+    let rarity: SupportedRarity;
+
+    if (roll < 44.9) {
+        rarity = "Common";
+    } else if (roll < 74.9) {
+        rarity = "Rare";
+    } else if (roll < 94.9) {
+        rarity = "Epic";
+    } else if (roll < 99.9) {
+        rarity = "Legendary";
+    } else {
+        rarity = "Mythical";
+    }
+
+    const christmasMonsters = monsterTemplates.filter(
+        monster =>
+            isChristmasPal(monster) &&
+            getSupportedRarity(monster.rarity) === rarity
+    );
+
+    // If no Christmas Pal has this rarity, use a normal Pal
+    // of the same rarity so the rarity chances stay unchanged.
+    if (christmasMonsters.length === 0) {
+        const normalMonsters = monsterTemplates.filter(
+            monster => getSupportedRarity(monster.rarity) === rarity
+        );
+
+        return normalMonsters[
+            Math.floor(Math.random() * normalMonsters.length)
+        ];
+    }
+
+    return christmasMonsters[
+        Math.floor(Math.random() * christmasMonsters.length)
+    ];
+}
 
 
 
@@ -1538,7 +1633,154 @@ if (command === "!event" || command === "!event claim") {
 
         const eventYear = getUKCalendarYear();
 
-        if (command === "!event") {
+// CHRISTMAS EVENT COMMANDS
+if (isChristmasEventActive()) {
+    if (command === "!event") {
+        const progress = await prisma.christmasEventProgress.findUnique({
+            where: {
+                playerId_eventYear: {
+                    playerId: player.id,
+                    eventYear
+                }
+            }
+        });
+
+        const catches = progress?.catches ?? 0;
+
+        const rewardStatus = progress?.rewardClaimed
+            ? "Reward claimed"
+            : catches >= CHRISTMAS_CATCH_TARGET
+                ? "Reward ready — use !event claim"
+                : "Reward not yet earned";
+
+        await client.say(
+            currentChannel,
+            `🎄 Christmas Event (${eventYear}) | ` +
+            `${player.username}: ${catches}/${CHRISTMAS_CATCH_TARGET} qualifying catches | ` +
+            `${rewardStatus} | ` +
+            `Reward: ${CHRISTMAS_REWARD_SPECIES} | ` +
+            `Event dates: 1–30 December UK time.`
+        );
+
+        return;
+    }
+
+    const rewardTemplate = monsterTemplates.find(
+        template =>
+            template.species.trim().toLowerCase() ===
+            CHRISTMAS_REWARD_SPECIES.toLowerCase()
+    );
+
+    if (!rewardTemplate) {
+        throw new Error(
+            `Christmas reward template not found: ${CHRISTMAS_REWARD_SPECIES}`
+        );
+    }
+
+    const result = await prisma.$transaction(async tx => {
+        const claim = await tx.christmasEventProgress.updateMany({
+            where: {
+                playerId: player.id,
+                eventYear,
+                catches: { gte: CHRISTMAS_CATCH_TARGET },
+                rewardClaimed: false
+            },
+            data: {
+                rewardClaimed: true
+            }
+        });
+
+        if (claim.count !== 1) {
+            const progress = await tx.christmasEventProgress.findUnique({
+                where: {
+                    playerId_eventYear: {
+                        playerId: player.id,
+                        eventYear
+                    }
+                }
+            });
+
+            if (!progress) {
+                return { status: "no-progress" as const };
+            }
+
+            if (progress.rewardClaimed) {
+                return { status: "claimed" as const };
+            }
+
+            if (progress.catches < CHRISTMAS_CATCH_TARGET) {
+                return {
+                    status: "not-enough" as const,
+                    catches: progress.catches
+                };
+            }
+
+            return { status: "retry" as const };
+        }
+
+        await tx.monster.create({
+            data: {
+                species: rewardTemplate.species.trim(),
+                paldeck: rewardTemplate.paldeck,
+                type1: rewardTemplate.type1,
+                type2: rewardTemplate.type2,
+                level: generatePalLevel(rewardTemplate.rarity),
+                hp: rewardTemplate.hp,
+                attack: rewardTemplate.attack,
+                defense: rewardTemplate.defense,
+                speed: rewardTemplate.speed,
+                rarity: rewardTemplate.rarity,
+                shiny: false,
+                ownerId: player.id
+            }
+        });
+
+        return { status: "success" as const };
+    });
+
+    switch (result.status) {
+        case "success":
+            await client.say(
+                currentChannel,
+                `🎉 ${viewerName} claimed the Christmas reward: ` +
+                `🎄 ${CHRISTMAS_REWARD_SPECIES}! Merry Christmas!`
+            );
+            break;
+
+        case "no-progress":
+            await client.say(
+                currentChannel,
+                `🎄 ${viewerName}, you have 0/${CHRISTMAS_CATCH_TARGET} qualifying Christmas catches.`
+            );
+            break;
+
+        case "not-enough":
+            await client.say(
+                currentChannel,
+                `🎄 ${viewerName}, you have ${result.catches}/${CHRISTMAS_CATCH_TARGET} qualifying catches. Keep going!`
+            );
+            break;
+
+        case "claimed":
+            await client.say(
+                currentChannel,
+                `🎄 ${viewerName}, you've already claimed this year's Christmas reward.`
+            );
+            break;
+
+        case "retry":
+            await client.say(
+                currentChannel,
+                `⏳ ${viewerName}, your Christmas reward could not be claimed. Please try again.`
+            );
+            break;
+    }
+
+    return;
+}
+
+// EXISTING HALLOWEEN EVENT COMMANDS CONTINUE BELOW
+if (command === "!event") {
             const progress = await prisma.halloweenEventProgress.findUnique({
                 where: {
                     playerId_eventYear: {
@@ -3313,6 +3555,40 @@ if (
     });
 }
 
+if (
+    isChristmasEventActive() &&
+    isChristmasPal({
+        species: wildMonster.species,
+        hp: wildMonster.hp,
+        attack: wildMonster.attack,
+        defense: wildMonster.defense,
+        speed: wildMonster.speed,
+        paldeck: wildMonster.paldeck ?? "",
+        type1: wildMonster.type1 ?? "",
+        type2: wildMonster.type2 ?? "",
+        rarity: wildMonster.rarity
+    })
+) {
+    await tx.christmasEventProgress.upsert({
+        where: {
+            playerId_eventYear: {
+                playerId: player.id,
+                eventYear
+            }
+        },
+        create: {
+            playerId: player.id,
+            eventYear,
+            catches: 1
+        },
+        update: {
+            catches: {
+                increment: 1
+            }
+        }
+    });
+}
+
 
             const refreshedPlayer = await tx.player.findUnique({
                 where: {
@@ -3549,8 +3825,12 @@ try {
     successfulCatchers.delete(normalizedChannel);
 
 
-const template =
-    isHalloweenEventActive() && Math.random() < HALLOWEEN_SPAWN_CHANCE
+const template = isChristmasEventActive()
+    ? Math.random() < CHRISTMAS_SPAWN_CHANCE
+        ? getChristmasMonster()
+        : getRandomMonster()
+    : isHalloweenEventActive() &&
+      Math.random() < HALLOWEEN_SPAWN_CHANCE
         ? getHalloweenMonster()
         : getRandomMonster();
 
@@ -3578,24 +3858,31 @@ const monster = await prisma.monster.create({
 
 if (client) {
     const luckyText = monster.shiny ? " ✨LUCKY✨" : "";
-    const isHalloweenSpawn =
-    isHalloweenEventActive() &&
-    isHalloweenPal({
+
+    const monsterTemplate: MonsterTemplate = {
         ...monster,
         paldeck: monster.paldeck ?? "",
         type1: monster.type1 ?? "",
         type2: monster.type2 ?? ""
-    });
+    };
 
-    const spawnMessage = isHalloweenSpawn
-        ? `🎃 HALLOWEEN EVENT! A spooky ${monster.species.trim()} has appeared! 👻 ` +
+    const isChristmasSpawn =
+        isChristmasEventActive() && isChristmasPal(monsterTemplate);
+
+    const isHalloweenSpawn =
+        isHalloweenEventActive() && isHalloweenPal(monsterTemplate);
+
+    const spawnMessage = isChristmasSpawn
+        ? `🎄 CHRISTMAS EVENT! A jolly ${monster.species.trim()} has appeared! 🎅 ` +
           `Use !catch, !catch mega, !catch giga, or !catch hyper within 90 seconds!`
-        : `🐾 A wild${luckyText} ${monster.species.trim()} appeared! ` +
-          `Use !catch, !catch mega, !catch giga, or !catch hyper within 90 seconds!`;
+        : isHalloweenSpawn
+            ? `🎃 HALLOWEEN EVENT! A spooky ${monster.species.trim()} has appeared! 👻 ` +
+              `Use !catch, !catch mega, !catch giga, or !catch hyper within 90 seconds!`
+            : `🐾 A wild${luckyText} ${monster.species.trim()} appeared! ` +
+              `Use !catch, !catch mega, !catch giga, or !catch hyper within 90 seconds!`;
 
     await client.say(normalizedChannel, spawnMessage);
 }
-
 
     const despawnTimer = setTimeout(async () => {
         try {

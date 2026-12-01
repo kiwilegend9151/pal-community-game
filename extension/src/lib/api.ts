@@ -26,6 +26,17 @@ type ShopPurchaseResponse = {
   hyperSpheres: number;
 };
 
+type CraftResponse = {
+  message: string;
+  paldium: number;
+  wood: number;
+  stone: number;
+  palSpheres: number;
+  megaSpheres: number;
+  gigaSpheres: number;
+  hyperSpheres: number;
+};
+
 export type DailyQuest = {
   id: string;
   title: string;
@@ -188,6 +199,15 @@ renamePal: (palId: string, nickname: string) =>
       quantity
     }),
 
+  craftSphere: (
+    sphereType: "pal" | "mega" | "giga" | "hyper",
+    quantity: number
+  ) =>
+    post<CraftResponse>("/extension/craft", {
+      sphereType,
+      quantity
+    }),
+
   useTrainingManual: (manualType: "S" | "M" | "L" | "XL") =>
     post<{
       message: string;
@@ -207,13 +227,17 @@ renamePal: (palId: string, nickname: string) =>
       "/extension/expedition"
     ),
 
-  sendExpedition: (monsterId: string) =>
-    post<{ message: string; completesAt: string }>(
-      "/extension/expedition/send",
-      {
-        monsterId
-      }
-    ),
+sendExpedition: (
+  monsterId: string,
+  difficulty: "normal" | "hard"
+) =>
+  post<{ message: string; completesAt: string }>(
+    "/extension/expedition/send",
+    {
+      monsterId,
+      difficulty
+    }
+  ),
 
   claimExpedition: () =>
     post<ExpeditionClaimResponse>(
@@ -239,6 +263,7 @@ export type ExpeditionStatusResponse =
         monsterId: string;
         species: string;
         shiny: boolean;
+        difficulty: "normal" | "hard";
         startedAt: string;
         completesAt: string;
       };
@@ -246,10 +271,15 @@ export type ExpeditionStatusResponse =
 
 export type ExpeditionClaimResponse = {
   species: string;
+  difficulty: "normal" | "hard";
   coinReward: number;
   palSphereReward: number;
+  megaSphereReward: number;
   paldiumReward: number;
   woodReward: number;
   stoneReward: number;
+  trainingManualSReward: number;
+  trainingManualMReward: number;
+  palXpReward: number;
   player: PlayerSummary;
 };
