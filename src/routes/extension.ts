@@ -613,15 +613,15 @@ router.post(
                 },
                 M: {
                     field: "trainingManualM",
-                    xp: 250
+                    xp: 1000
                 },
                 L: {
                     field: "trainingManualL",
-                    xp: 500
+                    xp: 5000
                 },
                 XL: {
                     field: "trainingManualXL",
-                    xp: 1000
+                    xp: 10000
                 }
             } as const;
 
