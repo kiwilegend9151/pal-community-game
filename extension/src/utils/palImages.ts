@@ -1,3 +1,4 @@
+
 const palImages = import.meta.glob(
   "../assets/pals-webp/*.webp",
   {
@@ -7,13 +8,22 @@ const palImages = import.meta.glob(
   }
 ) as Record<string, string>;
 
+function normaliseSpeciesName(name: string): string {
+  return name
+    .trim()
+    .replace(/[\s_]+/g, "_")
+    .toLowerCase();
+}
+
 export function getPalImage(species: string): string | undefined {
-  const wantedName =
-    `${species.trim().replace(/\s+/g, "_")}.webp`.toLowerCase();
+  const wantedName = `${normaliseSpeciesName(species)}.webp`;
 
   const match = Object.entries(palImages).find(([path]) => {
-    const fileName = path.split("/").pop()?.toLowerCase();
-    return fileName === wantedName;
+    const fileName = path.split("/").pop();
+
+    return fileName
+      ? normaliseSpeciesName(fileName.replace(/\.webp$/i, "")) + ".webp" === wantedName
+      : false;
   });
 
   return match?.[1];

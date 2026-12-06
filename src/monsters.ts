@@ -15,7 +15,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Cattiva ",
+        species: "Cattiva",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -26,7 +26,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Cool Cattiva ",
+        species: "Cool Cattiva",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -37,7 +37,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Lucky Cattiva ",
+        species: "Lucky Cattiva",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -48,7 +48,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Spooky Cattiva ",
+        species: "Spooky Cattiva",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -59,7 +59,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Chikipi ",
+        species: "Chikipi",
         hp: 60,
         attack: 60,
         defense: 60,
@@ -70,7 +70,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Lifmunk ",
+        species: "Lifmunk",
         hp: 75,
         attack: 70,
         defense: 70,
@@ -81,7 +81,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Fuack ",
+        species: "Fuack",
         hp: 60,
         attack: 80,
         defense: 60,
@@ -92,7 +92,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Fuack Ignis ",
+        species: "Fuack Ignis",
         hp: 60,
         attack: 85,
         defense: 60,
@@ -103,7 +103,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Vixy ",
+        species: "Vixy",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -114,7 +114,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Celaray ",
+        species: "Celaray",
         hp: 80,
         attack: 70,
         defense: 80,
@@ -125,7 +125,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Celaray Lux ",
+        species: "Celaray Lux",
         hp: 80,
         attack: 75,
         defense: 80,
@@ -136,7 +136,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Cremis ",
+        species: "Cremis",
         hp: 70,
         attack: 70,
         defense: 75,
@@ -147,7 +147,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Croajiro ",
+        species: "Croajiro",
         hp: 80,
         attack: 100,
         defense: 85,
@@ -158,7 +158,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Croajiro Noct ",
+        species: "Croajiro Noct",
         hp: 85,
         attack: 110,
         defense: 90,
@@ -169,7 +169,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Witch Croajiro ",
+        species: "Witch Croajiro",
         hp: 80,
         attack: 100,
         defense: 85,
@@ -180,7 +180,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Herbil ",
+        species: "Herbil",
         hp: 80,
         attack: 75,
         defense: 75,
@@ -191,7 +191,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Teafant ",
+        species: "Teafant",
         hp: 70,
         attack: 60,
         defense: 70,
@@ -202,7 +202,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Gumoss ",
+        species: "Gumoss",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -213,7 +213,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Pudding Gumoss ",
+        species: "Pudding Gumoss",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -224,7 +224,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Pupperai ",
+        species: "Pupperai",
         hp: 70,
         attack: 80,
         defense: 70,
@@ -235,7 +235,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Clovee ",
+        species: "Clovee",
         hp: 80,
         attack: 65,
         defense: 65,
@@ -246,7 +246,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Jolthog ",
+        species: "Jolthog",
         hp: 70,
         attack: 75,
         defense: 70,
@@ -257,7 +257,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Jolthog Cryst ",
+        species: "Jolthog Cryst",
         hp: 70,
         attack: 75,
         defense: 80,
@@ -268,7 +268,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Depresso ",
+        species: "Depresso",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -279,7 +279,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Party Night Depresso ",
+        species: "Party Night Depresso",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -290,7 +290,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Pengullet ",
+        species: "Pengullet",
         hp: 70,
         attack: 75,
         defense: 70,
@@ -312,7 +312,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Pirate Pengullet ",
+        species: "Pirate Pengullet",
         hp: 70,
         attack: 75,
         defense: 70,
@@ -323,7 +323,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Penking ",
+        species: "Penking",
         hp: 95,
         attack: 95,
         defense: 95,
@@ -345,7 +345,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Hoocrates ",
+        species: "Hoocrates",
         hp: 70,
         attack: 70,
         defense: 80,
@@ -356,7 +356,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Melpaca ",
+        species: "Melpaca",
         hp: 90,
         attack: 75,
         defense: 90,
@@ -367,7 +367,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Kingpaca ",
+        species: "Kingpaca",
         hp: 120,
         attack: 85,
         defense: 90,
@@ -378,7 +378,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Kingpaca Cryst ",
+        species: "Kingpaca Cryst",
         hp: 120,
         attack: 85,
         defense: 90,
@@ -389,7 +389,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Daedream ",
+        species: "Daedream",
         hp: 70,
         attack: 75,
         defense: 60,
@@ -400,7 +400,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Tanzee ",
+        species: "Tanzee",
         hp: 80,
         attack: 70,
         defense: 70,
@@ -422,7 +422,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Nox ",
+        species: "Nox",
         hp: 75,
         attack: 85,
         defense: 70,
@@ -433,7 +433,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Flambelle ",
+        species: "Flambelle",
         hp: 60,
         attack: 70,
         defense: 80,
@@ -444,7 +444,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Rooby ",
+        species: "Rooby",
         hp: 75,
         attack: 70,
         defense: 75,
@@ -455,7 +455,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Mau ",
+        species: "Mau",
         hp: 70,
         attack: 60,
         defense: 70,
@@ -466,7 +466,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Mau Cryst ",
+        species: "Mau Cryst",
         hp: 70,
         attack: 65,
         defense: 70,
@@ -477,7 +477,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Rushroar ",
+        species: "Rushroar",
         hp: 80,
         attack: 70,
         defense: 70,
@@ -488,7 +488,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Foxparks ",
+        species: "Foxparks",
         hp: 65,
         attack: 75,
         defense: 70,
@@ -499,7 +499,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Foxparks Cryst ",
+        species: "Foxparks Cryst",
         hp: 65,
         attack: 80,
         defense: 70,
@@ -510,7 +510,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Killamari ",
+        species: "Killamari",
         hp: 60,
         attack: 60,
         defense: 70,
@@ -532,7 +532,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Fuddler ",
+        species: "Fuddler",
         hp: 65,
         attack: 80,
         defense: 50,
@@ -543,7 +543,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Eikthyrdeer ",
+        species: "Eikthyrdeer",
         hp: 95,
         attack: 80,
         defense: 80,
@@ -565,7 +565,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Direhowl ",
+        species: "Direhowl",
         hp: 80,
         attack: 90,
         defense: 75,
@@ -576,7 +576,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Caprity ",
+        species: "Caprity",
         hp: 100,
         attack: 70,
         defense: 90,
@@ -598,7 +598,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Swee ",
+        species: "Swee",
         hp: 60,
         attack: 60,
         defense: 60,
@@ -609,7 +609,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Sweepa ",
+        species: "Sweepa",
         hp: 100,
         attack: 90,
         defense: 90,
@@ -620,7 +620,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Turtacle ",
+        species: "Turtacle",
         hp: 75,
         attack: 75,
         defense: 115,
@@ -642,7 +642,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Hangyu ",
+        species: "Hangyu",
         hp: 80,
         attack: 70,
         defense: 70,
@@ -664,7 +664,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Woolipop ",
+        species: "Woolipop",
         hp: 70,
         attack: 70,
         defense: 90,
@@ -675,7 +675,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Woolipop Terra ",
+        species: "Woolipop Terra",
         hp: 70,
         attack: 70,
         defense: 95,
@@ -686,7 +686,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Mozzarina ",
+        species: "Mozzarina",
         hp: 90,
         attack: 50,
         defense: 80,
@@ -697,7 +697,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Azurobe ",
+        species: "Azurobe",
         hp: 110,
         attack: 100,
         defense: 100,
@@ -719,7 +719,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Sparkit ",
+        species: "Sparkit",
         hp: 60,
         attack: 75,
         defense: 70,
@@ -730,7 +730,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Kelpsea ",
+        species: "Kelpsea",
         hp: 70,
         attack: 70,
         defense: 70,
@@ -752,7 +752,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Ribbuny ",
+        species: "Ribbuny",
         hp: 75,
         attack: 65,
         defense: 70,
@@ -763,7 +763,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Ribbuny Botan ",
+        species: "Ribbuny Botan",
         hp: 80,
         attack: 65,
         defense: 70,
@@ -774,7 +774,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Jelliette ",
+        species: "Jelliette",
         hp: 75,
         attack: 90,
         defense: 70,
@@ -785,7 +785,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Jellroy ",
+        species: "Jellroy",
         hp: 90,
         attack: 75,
         defense: 75,
@@ -796,7 +796,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Amione ",
+        species: "Amione",
         hp: 65,
         attack: 70,
         defense: 65,
@@ -807,7 +807,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Gloopie ",
+        species: "Gloopie",
         hp: 70,
         attack: 85,
         defense: 70,
@@ -829,7 +829,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Galeclaw ",
+        species: "Galeclaw",
         hp: 75,
         attack: 85,
         defense: 60,
@@ -840,7 +840,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Wispaw ",
+        species: "Wispaw",
         hp: 85,
         attack: 95,
         defense: 70,
@@ -851,7 +851,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Nitewing ",
+        species: "Nitewing",
         hp: 100,
         attack: 95,
         defense: 80,
@@ -862,7 +862,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Tombat ",
+        species: "Tombat",
         hp: 95,
         attack: 95,
         defense: 80,
@@ -873,7 +873,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Tocotoco ",
+        species: "Tocotoco",
         hp: 60,
         attack: 75,
         defense: 70,
@@ -884,7 +884,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Univolt ",
+        species: "Univolt",
         hp: 80,
         attack: 105,
         defense: 105,
@@ -895,7 +895,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Univolt Cryst ",
+        species: "Univolt Cryst",
         hp: 80,
         attack: 105,
         defense: 110,
@@ -906,7 +906,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Gobfin ",
+        species: "Gobfin",
         hp: 90,
         attack: 90,
         defense: 75,
@@ -928,7 +928,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Loupmoon ",
+        species: "Loupmoon",
         hp: 80,
         attack: 100,
         defense: 80,
@@ -939,7 +939,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Loupmoon Cryst ",
+        species: "Loupmoon Cryst",
         hp: 80,
         attack: 105,
         defense: 80,
@@ -950,7 +950,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Cawgnito ",
+        species: "Cawgnito",
         hp: 75,
         attack: 95,
         defense: 80,
@@ -961,7 +961,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Arsox ",
+        species: "Arsox",
         hp: 85,
         attack: 95,
         defense: 95,
@@ -972,7 +972,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Muffly ",
+        species: "Muffly",
         hp: 60,
         attack: 80,
         defense: 55,
@@ -983,7 +983,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Bristla ",
+        species: "Bristla",
         hp: 80,
         attack: 80,
         defense: 80,
@@ -994,7 +994,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Cinnamoth ",
+        species: "Cinnamoth",
         hp: 70,
         attack: 80,
         defense: 80,
@@ -1005,7 +1005,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Puffolt ",
+        species: "Puffolt",
         hp: 75,
         attack: 80,
         defense: 70,
@@ -1016,7 +1016,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Elphidran ",
+        species: "Elphidran",
         hp: 110,
         attack: 80,
         defense: 90,
@@ -1027,7 +1027,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Elphidran Aqua ",
+        species: "Elphidran Aqua",
         hp: 115,
         attack: 80,
         defense: 95,
@@ -1038,7 +1038,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Vanwyrm ",
+        species: "Vanwyrm",
         hp: 90,
         attack: 115,
         defense: 90,
@@ -1060,7 +1060,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Felbat ",
+        species: "Felbat",
         hp: 100,
         attack: 105,
         defense: 110,
@@ -1071,7 +1071,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Vaelet ",
+        species: "Vaelet",
         hp: 100,
         attack: 100,
         defense: 120,
@@ -1082,7 +1082,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Beegarde ",
+        species: "Beegarde",
         hp: 80,
         attack: 90,
         defense: 90,
@@ -1093,7 +1093,7 @@ export const monsterTemplates = [
         rarity: "Rarw"
     },
     {
-        species: "Elizabee ",
+        species: "Elizabee",
         hp: 90,
         attack: 105,
         defense: 100,
@@ -1104,7 +1104,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Lovander ",
+        species: "Lovander",
         hp: 120,
         attack: 70,
         defense: 70,
@@ -1115,7 +1115,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Grintale ",
+        species: "Grintale",
         hp: 110,
         attack: 80,
         defense: 80,
@@ -1126,7 +1126,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Tarantiss ",
+        species: "Tarantiss",
         hp: 110,
         attack: 100,
         defense: 100,
@@ -1137,7 +1137,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Polapup ",
+        species: "Polapup",
         hp: 95,
         attack: 105,
         defense: 105,
@@ -1159,7 +1159,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Leezpunk ",
+        species: "Leezpunk",
         hp: 80,
         attack: 80,
         defense: 50,
@@ -1181,7 +1181,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Gorirat ",
+        species: "Gorirat",
         hp: 90,
         attack: 95,
         defense: 90,
@@ -1203,7 +1203,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Surfent ",
+        species: "Surfent",
         hp: 90,
         attack: 90,
         defense: 80,
@@ -1225,7 +1225,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Robinquill ",
+        species: "Robinquill",
         hp: 90,
         attack: 105,
         defense: 80,
@@ -1236,7 +1236,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Robinquill Terra ",
+        species: "Robinquill Terra",
         hp: 90,
         attack: 105,
         defense: 80,
@@ -1247,7 +1247,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Flopie ",
+        species: "Flopie",
         hp: 75,
         attack: 65,
         defense: 70,
@@ -1258,7 +1258,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Wixen ",
+        species: "Wixen",
         hp: 90,
         attack: 110,
         defense: 80,
@@ -1281,7 +1281,7 @@ export const monsterTemplates = [
     },
 
     {
-        species: "Katress ",
+        species: "Katress",
         hp: 90,
         attack: 105,
         defense: 90,
@@ -1303,7 +1303,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Spectacled Katress ",
+        species: "Spectacled Katress",
         hp: 90,
         attack: 105,
         defense: 90,
@@ -1314,7 +1314,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Helzephyr ",
+        species: "Helzephyr",
         hp: 100,
         attack: 125,
         defense: 100,
@@ -1336,7 +1336,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Elgrove ",
+        species: "Elgrove",
         hp: 110,
         attack: 105,
         defense: 105,
@@ -1358,7 +1358,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Lunaris ",
+        species: "Lunaris",
         hp: 90,
         attack: 100,
         defense: 90,
@@ -1369,7 +1369,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Fenglope ",
+        species: "Fenglope",
         hp: 110,
         attack: 110,
         defense: 90,
@@ -1391,7 +1391,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Dinossom ",
+        species: "Dinossom",
         hp: 110,
         attack: 85,
         defense: 90,
@@ -1413,7 +1413,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Bushi ",
+        species: "Bushi",
         hp: 80,
         attack: 125,
         defense: 80,
@@ -1435,7 +1435,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Munchill ",
+        species: "Munchill",
         hp: 75,
         attack: 80,
         defense: 85,
@@ -1446,7 +1446,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Mammorest ",
+        species: "Mammorest",
         hp: 150,
         attack: 85,
         defense: 90,
@@ -1468,7 +1468,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Finsider ",
+        species: "Finsider",
         hp: 75,
         attack: 85,
         defense: 80,
@@ -1479,7 +1479,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Finsider Ignis ",
+        species: "Finsider Ignis",
         hp: 75,
         attack: 90,
         defense: 80,
@@ -1491,7 +1491,7 @@ export const monsterTemplates = [
     },
 
     {
-        species: "Petallia ",
+        species: "Petallia",
         hp: 100,
         attack: 95,
         defense: 100,
@@ -1502,7 +1502,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Petallia Ignis ",
+        species: "Petallia Ignis",
         hp: 95,
         attack: 105,
         defense: 100,
@@ -1513,7 +1513,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Leafan ",
+        species: "Leafan",
         hp: 100,
         attack: 115,
         defense: 95,
@@ -1524,7 +1524,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Incineram ",
+        species: "Incineram",
         hp: 95,
         attack: 100,
         defense: 85,
@@ -1546,7 +1546,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Dazzi ",
+        species: "Dazzi",
         hp: 70,
         attack: 80,
         defense: 70,
@@ -1568,7 +1568,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Pyrin ",
+        species: "Pyrin",
         hp: 100,
         attack: 95,
         defense: 90,
@@ -1590,7 +1590,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Relaxaurus ",
+        species: "Relaxaurus",
         hp: 120,
         attack: 115,
         defense: 110,
@@ -1601,7 +1601,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Relaxaurus Lux ",
+        species: "Relaxaurus Lux",
         hp: 120,
         attack: 120,
         defense: 110,
@@ -1612,7 +1612,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Golden Relaxaurus ",
+        species: "Golden Relaxaurus",
         hp: 120,
         attack: 115,
         defense: 110,
@@ -1623,7 +1623,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Foxcicle ",
+        species: "Foxcicle",
         hp: 90,
         attack: 95,
         defense: 105,
@@ -1634,7 +1634,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Beakon ",
+        species: "Beakon",
         hp: 105,
         attack: 115,
         defense: 80,
@@ -1656,7 +1656,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Ghangler ",
+        species: "Ghangler",
         hp: 90,
         attack: 125,
         defense: 105,
@@ -1678,7 +1678,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Rayhound ",
+        species: "Rayhound",
         hp: 90,
         attack: 100,
         defense: 80,
@@ -1700,7 +1700,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Menasting ",
+        species: "Menasting",
         hp: 100,
         attack: 100,
         defense: 130,
@@ -1722,7 +1722,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Needoll ",
+        species: "Needoll",
         hp: 75,
         attack: 85,
         defense: 70,
@@ -1744,7 +1744,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Reindrix ",
+        species: "Reindrix",
         hp: 100,
         attack: 85,
         defense: 110,
@@ -1755,7 +1755,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Mossanda ",
+        species: "Mossanda",
         hp: 100,
         attack: 90,
         defense: 90,
@@ -1777,7 +1777,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Chillet ",
+        species: "Chillet",
         hp: 90,
         attack: 80,
         defense: 80,
@@ -1788,7 +1788,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Snorkle Chillet ",
+        species: "Snorkle Chillet",
         hp: 90,
         attack: 80,
         defense: 80,
@@ -1799,7 +1799,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Crown Chillet ",
+        species: "Crown Chillet",
         hp: 90,
         attack: 80,
         defense: 80,
@@ -1810,7 +1810,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Winter Chillet ",
+        species: "Winter Chillet",
         hp: 90,
         attack: 80,
         defense: 80,
@@ -1821,7 +1821,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Lion Dancer Chillet ",
+        species: "Lion Dancer Chillet",
         hp: 90,
         attack: 80,
         defense: 80,
@@ -1832,7 +1832,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Chillet Ignis ",
+        species: "Chillet Ignis",
         hp: 90,
         attack: 85,
         defense: 80,
@@ -1843,7 +1843,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Lion Dancer Chillet Ignis ",
+        species: "Lion Dancer Chillet Ignis",
         hp: 90,
         attack: 85,
         defense: 80,
@@ -1854,7 +1854,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Winter Chillet Ignis ",
+        species: "Winter Chillet Ignis",
         hp: 90,
         attack: 85,
         defense: 80,
@@ -1865,7 +1865,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Ragnahawk ",
+        species: "Ragnahawk",
         hp: 95,
         attack: 105,
         defense: 120,
@@ -1876,7 +1876,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Moldron ",
+        species: "Moldron",
         hp: 110,
         attack: 125,
         defense: 115,
@@ -1898,7 +1898,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Palumba ",
+        species: "Palumba",
         hp: 105,
         attack: 110,
         defense: 115,
@@ -1909,7 +1909,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Digtoise ",
+        species: "Digtoise",
         hp: 110,
         attack: 125,
         defense: 115,
@@ -1920,7 +1920,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Broncherry ",
+        species: "Broncherry",
         hp: 120,
         attack: 90,
         defense: 100,
@@ -1942,7 +1942,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Dumud ",
+        species: "Dumud",
         hp: 100,
         attack: 70,
         defense: 95,
@@ -1964,7 +1964,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Brahola ",
+        species: "Brahola",
         hp: 130,
         attack: 95,
         defense: 120,
@@ -1975,7 +1975,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Kitsun ",
+        species: "Kitsun",
         hp: 100,
         attack: 115,
         defense: 100,
@@ -1997,7 +1997,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Blazehowl ",
+        species: "Blazehowl",
         hp: 105,
         attack: 110,
         defense: 80,
@@ -2019,7 +2019,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Warsect ",
+        species: "Warsect",
         hp: 120,
         attack: 100,
         defense: 120,
@@ -2041,7 +2041,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Frostplume ",
+        species: "Frostplume",
         hp: 110,
         attack: 100,
         defense: 100,
@@ -2052,7 +2052,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Majex ",
+        species: "Majex",
         hp: 110,
         attack: 115,
         defense: 90,
@@ -2063,7 +2063,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Sibelyx ",
+        species: "Sibelyx",
         hp: 110,
         attack: 90,
         defense: 100,
@@ -2085,7 +2085,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Maraith ",
+        species: "Maraith",
         hp: 75,
         attack: 105,
         defense: 80,
@@ -2096,7 +2096,7 @@ export const monsterTemplates = [
         rarity: "Rare"
     },
     {
-        species: "Shroomer ",
+        species: "Shroomer",
         hp: 110,
         attack: 80,
         defense: 90,
@@ -2118,7 +2118,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Icelyn ",
+        species: "Icelyn",
         hp: 95,
         attack: 115,
         defense: 105,
@@ -2129,7 +2129,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Gildra ",
+        species: "Gildra",
         hp: 105,
         attack: 120,
         defense: 105,
@@ -2140,7 +2140,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Jormuntide ",
+        species: "Jormuntide",
         hp: 130,
         attack: 120,
         defense: 100,
@@ -2162,7 +2162,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Suzaku ",
+        species: "Suzaku",
         hp: 120,
         attack: 105,
         defense: 105,
@@ -2184,7 +2184,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Dazemu ",
+        species: "Dazemu",
         hp: 95,
         attack: 90,
         defense: 80,
@@ -2195,7 +2195,7 @@ export const monsterTemplates = [
         rarity: "Epic"
     },
     {
-        species: "Quivern ",
+        species: "Quivern",
         hp: 105,
         attack: 100,
         defense: 100,
@@ -2206,7 +2206,7 @@ export const monsterTemplates = [
         rarity: "Legendary"
     },
     {
-        species: "Sailor Quivern ",
+        species: "Sailor Quivern",
         hp: 105,
         attack: 100,
         defense: 100,
@@ -2323,17 +2323,6 @@ export const monsterTemplates = [
         speed: 10,
 	paldeck: "130B",
 	type1: "Neutral",
-	type2: "",
-        rarity: "Legendary"
-    },
-    {
-        species: "Pierdon",
-        hp: 100,
-        attack: 105,
-        defense: 120,
-        speed: 10,
-	paldeck: "131",
-	type1: "Ground",
 	type2: "",
         rarity: "Legendary"
     },
@@ -3503,7 +3492,7 @@ export const monsterTemplates = [
 //////////////////
 
     {
-        species: "Festive Woolipop ",
+        species: "Festive Woolipop",
         hp: 70,
         attack: 70,
         defense: 90,
@@ -3514,7 +3503,7 @@ export const monsterTemplates = [
         rarity: "Common"
     },
     {
-        species: "Festive Polapup ",
+        species: "Festive Polapup",
         hp: 95,
         attack: 105,
         defense: 105,
@@ -3700,6 +3689,84 @@ export const monsterTemplates = [
 	type2: "",
         rarity: "Mythical"
     },
+    {
+        species: "Festive Fuddler",
+        hp: 65,
+        attack: 80,
+        defense: 50,
+        speed: 10,
+	paldeck: "031A",
+	type1: "Ground",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Rooby",
+        hp: 75,
+        attack: 70,
+        defense: 75,
+        speed: 10,
+	paldeck: "026A",
+	type1: "Fire",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Reindrix",
+        hp: 100,
+        attack: 85,
+        defense: 110,
+        speed: 10,
+	paldeck: "101A",
+	type1: "Ice",
+	type2: "",
+        rarity: "Epic"
+    },
+    {
+        species: "Festive Rushroar",
+        hp: 80,
+        attack: 70,
+        defense: 70,
+        speed: 10,
+	paldeck: "028A",
+	type1: "Ground",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Eikthyrdeer",
+        hp: 95,
+        attack: 80,
+        defense: 80,
+        speed: 10,
+	paldeck: "032A",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Ribbuny",
+        hp: 75,
+        attack: 65,
+        defense: 70,
+        speed: 10,
+	paldeck: "044A",
+	type1: "Neutral",
+	type2: "",
+        rarity: "Common"
+    },
+    {
+        species: "Festive Gumoss",
+        hp: 70,
+        attack: 70,
+        defense: 70,
+        speed: 10,
+	paldeck: "012A1",
+	type1: "Grass",
+	type2: "Ground",
+        rarity: "Common"
+    },
+
 
 
 ];

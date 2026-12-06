@@ -1,4 +1,6 @@
+
 import type { Pal } from "../types";
+import { getPalImage } from "../utils/palImages";
 
 interface Props {
   pal: Pal;
@@ -7,28 +9,12 @@ interface Props {
   isPartner: boolean;
 }
 
-const palImages = import.meta.glob(
-  "../assets/pals-webp/*.webp",
-  {
-    eager: true,
-    query: "?url",
-    import: "default"
-  }
-) as Record<string, string>;
-
-function getPalImage(species: string): string | undefined {
-  const wantedName =
-    `${species.trim().replace(/\s+/g, "_")}.webp`.toLowerCase();
-
-  const match = Object.entries(palImages).find(([path]) => {
-    const fileName = path.split("/").pop()?.toLowerCase();
-    return fileName === wantedName;
-  });
-
-  return match?.[1];
-}
-
-export function PalCard({ pal, selected, onSelect, isPartner }: Props) {
+export function PalCard({
+  pal,
+  selected,
+  onSelect,
+  isPartner
+}: Props) {
   const initials = pal.species
     .trim()
     .split(/\s+/)
@@ -45,11 +31,15 @@ export function PalCard({ pal, selected, onSelect, isPartner }: Props) {
       className={selected ? "pal-card selected" : "pal-card"}
       onClick={() => onSelect(pal)}
     >
-     <span className="level-badge">{pal.level}</span>
+      <span className="level-badge">
+        {pal.level}
+      </span>
 
-{isPartner && (
-  <span className="partner-badge">❤️ Partner</span>
-)}
+      {isPartner && (
+        <span className="partner-badge">
+          ❤️ Partner
+        </span>
+      )}
 
       <span className="pal-art">
         {imageUrl ? (
@@ -58,14 +48,19 @@ export function PalCard({ pal, selected, onSelect, isPartner }: Props) {
             alt={pal.species.trim()}
           />
         ) : (
-          <span className="pal-fallback">{initials}</span>
+          <span className="pal-fallback">
+            {initials}
+          </span>
         )}
       </span>
 
       <span className="pal-name">
-  {pal.shiny && <span className="lucky-star">★ </span>}
-  {pal.nickname?.trim() || pal.species.trim()}
-</span>
+        {pal.shiny && (
+          <span className="lucky-star">★ </span>
+        )}
+
+        {pal.nickname?.trim() || pal.species.trim()}
+      </span>
     </button>
   );
 }
