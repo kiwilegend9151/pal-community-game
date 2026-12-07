@@ -208,19 +208,23 @@ renamePal: (palId: string, nickname: string) =>
       quantity
     }),
 
-  useTrainingManual: (manualType: "S" | "M" | "L" | "XL") =>
-    post<{
-      message: string;
-      xpAwarded: number;
-      level: number;
-      palXp: number;
-      manuals: {
-        trainingManualS: number;
-        trainingManualM: number;
-        trainingManualL: number;
-        trainingManualXL: number;
-      } | null;
-    }>("/extension/manuals/use", { manualType }),
+useTrainingManual: (
+  manualType: "S" | "M" | "L" | "XL",
+  quantity: number
+) =>
+  post<{
+    message: string;
+    quantityUsed: number;
+    xpAwarded: number;
+    level: number;
+    palXp: number;
+    manuals: {
+      trainingManualS: number;
+      trainingManualM: number;
+      trainingManualL: number;
+      trainingManualXL: number;
+    } | null;
+  }>("/extension/manuals/use", { manualType, quantity }),
 
   getExpedition: () =>
     request<ExpeditionStatusResponse>(

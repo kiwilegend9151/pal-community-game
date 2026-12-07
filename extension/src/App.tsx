@@ -92,6 +92,13 @@ useEffect(() => {
 const [manualBusy, setManualBusy] = useState(false);
 const [manualMessage, setManualMessage] = useState("");
 
+const [manualQuantities, setManualQuantities] = useState({
+  S: 1,
+  M: 1,
+  L: 1,
+  XL: 1
+});
+
 
 const params = new URLSearchParams(window.location.search);
 
@@ -319,15 +326,20 @@ const claimQuestRewards = useCallback(async () => {
 }, [loadData]);
 
 const handleUseManual = useCallback(
-  async (manualType: "S" | "M" | "L" | "XL") => {
+  async (
+    manualType: "S" | "M" | "L" | "XL",
+    quantity: number
+  ) => {
     setManualBusy(true);
     setManualMessage("");
 
     try {
-      const result = await extensionApi.useTrainingManual(manualType);
+      const result = await extensionApi.useTrainingManual(
+        manualType,
+        quantity
+      );
 
       setManualMessage(result.message);
-
       await loadData();
     } catch (useError) {
       setManualMessage(
@@ -835,166 +847,204 @@ return (
         </div>
         <strong>{profile.stone}</strong>
       </article>
-{[
-  {
-    type: "S" as const,
-    name: "Training Manual S",
-    amount: profile.trainingManualS,
-    description: "100 Pal XP",
-    image: "training-manual-s.webp"
-  },
-  {
-    type: "M" as const,
-    name: "Training Manual M",
-    amount: profile.trainingManualM,
-    description: "250 Pal XP",
-    image: "training-manual-m.webp"
-  },
-  {
-    type: "L" as const,
-    name: "Training Manual L",
-    amount: profile.trainingManualL,
-    description: "500 Pal XP",
-    image: "training-manual-l.webp"
-  },
-  {
-    type: "XL" as const,
-    name: "Training Manual XL",
-    amount: profile.trainingManualXL,
-    description: "1,000 Pal XP",
-    image: "training-manual-xl.webp"
-  }
-].map((manual) => (
-  <article key={manual.name} className="inventory-item">
-    <div className="inventory-item-info">
-      <img
-        src={inventoryImage(manual.image)}
-        alt={manual.name}
-        className="inventory-item-image"
-      />
-      <div>
-        <span>{manual.name}</span>
-        <small>{manual.description}</small>
-      </div>
-    </div>
 
-    <div className="shop-controls">
-      <strong>{manual.amount}</strong>
-      <button
-        className="primary-button"
-        disabled={
-          manual.amount <= 0 ||
-          !partnerPalId ||
-          manualBusy ||
-          (pals.find((pal) => pal.id === partnerPalId)?.level ?? 0) >= 80
+      {[
+        {
+          type: "S" as const,
+          name: "Training Manual S",
+          amount: profile.trainingManualS,
+          xp: 100,
+          image: "training-manual-s.webp"
+        },
+        {
+          type: "M" as const,
+          name: "Training Manual M",
+          amount: profile.trainingManualM,
+          xp: 1000,
+          image: "training-manual-m.webp"
+        },
+        {
+          type: "L" as const,
+          name: "Training Manual L",
+          amount: profile.trainingManualL,
+          xp: 5000,
+          image: "training-manual-l.webp"
+        },
+        {
+          type: "XL" as const,
+          name: "Training Manual XL",
+          amount: profile.trainingManualXL,
+          xp: 10000,
+          image: "training-manual-xl.webp"
         }
-        onClick={() => void handleUseManual(manual.type)}
-      >
-        {manualBusy ? "Using..." : "Use"}
-      </button>
-    </div>
-  </article>
-))}
+      ].map((manual) => {
+        const quantity = Math.min(
+          manual.amount,
+          manualQuantities[manual.type]
+        );
 
-{manualMessage && (
-  <p className="error-text">{manualMessage}</p>
-)}
+        return (
+          <article key={manual.name} className="inventory-item">
+            <div className="inventory-item-info">
+              <img
+                src={inventoryImage(manual.image)}
+                alt={manual.name}
+                className="inventory-item-image"
+              />
+              <div>
+                <span>{manual.name}</span>
+                <small>{manual.xp.toLocaleString()} Pal XP each</small>
+                <small>
+                  Total XP: {(quantity * manual.xp).toLocaleString()}
+                </small>
+              </div>
+            </div>
+
+            <div className="shop-controls">
+              <strong>Owned: {manual.amount}</strong>
+              <input
+                type="number"
+                min="1"
+                max={manual.amount}
+                value={quantity}
+                disabled={manual.amount <= 0 || manualBusy}
+                onChange={(event) => {
+                  const value = Math.min(
+                    manual.amount,
+                    Math.max(1, Number(event.target.value) || 1)
+                  );
+                  setManualQuantities((current) => ({
+                    ...current,
+                    [manual.type]: value
+                  }));
+                }}
+              />
+              <button
+                type="button"
+                className="nav-button"
+                disabled={manual.amount <= 0 || manualBusy}
+                onClick={() => {
+                  setManualQuantities((current) => ({
+                    ...current,
+                    [manual.type]: manual.amount
+                  }));
+                }}
+              >
+                Max
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                disabled={
+                  quantity <= 0 ||
+                  manual.amount <= 0 ||
+                  !partnerPalId ||
+                  manualBusy ||
+                  (pals.find((pal) => pal.id === partnerPalId)?.level ?? 0) >= 80
+                }
+                onClick={() => void handleUseManual(manual.type, quantity)}
+              >
+                {manualBusy ? "Using..." : "Use"}
+              </button>
+            </div>
+          </article>
+        );
+      })}
+
+      {manualMessage && (
+        <p className="error-text">{manualMessage}</p>
+      )}
       </div>
     )}
 
+    {inventorySection === "shop" && (
+      <>
+        <h2>Shop</h2>
+        <div className="inventory-list">
+          {[
+            {
+              id: "pal",
+              name: "Pal Sphere",
+              price: 20,
+              image: inventoryImage("pal-sphere.webp")
+            },
+            {
+              id: "mega",
+              name: "Mega Sphere",
+              price: 35,
+              image: inventoryImage("mega-sphere.webp")
+            },
+            {
+              id: "giga",
+              name: "Giga Sphere",
+              price: 55,
+              image: inventoryImage("giga-sphere.webp")
+            },
+            {
+              id: "hyper",
+              name: "Hyper Sphere",
+              price: 85,
+              image: inventoryImage("hyper-sphere.webp")
+            }
+          ].map((item) => (
+            <article key={item.id} className="shop-item">
+              <div className="shop-item-info">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="shop-item-image"
+                />
+                <div>
+                  <span>{item.name}</span>
+                  <strong>{item.price} Coins each</strong>
+                </div>
+              </div>
 
-{inventorySection === "shop" && (
-  <>
-    <h2>Shop</h2>
-    <div className="inventory-list">
-      {[
-        {
-          id: "pal",
-          name: "Pal Sphere",
-          price: 20,
-          image: inventoryImage("pal-sphere.webp")
-        },
-        {
-          id: "mega",
-          name: "Mega Sphere",
-          price: 35,
-          image: inventoryImage("mega-sphere.webp")
-        },
-        {
-          id: "giga",
-          name: "Giga Sphere",
-          price: 55,
-          image: inventoryImage("giga-sphere.webp")
-        },
-        {
-          id: "hyper",
-          name: "Hyper Sphere",
-          price: 85,
-          image: inventoryImage("hyper-sphere.webp")
-        }
-      ].map((item) => (
-        <article key={item.id} className="shop-item">
-          <div className="shop-item-info">
-            <img
-              src={item.image}
-              alt={item.name}
-              className="shop-item-image"
-            />
-            <div>
-              <span>{item.name}</span>
-              <strong>{item.price} Coins each</strong>
-            </div>
-          </div>
-
-          <div className="shop-controls">
-            <input
-              type="number"
-              min="1"
-              value={shopQuantities[item.id as keyof typeof shopQuantities]}
-              onChange={(event) => {
-                const value = Math.max(
-                  1,
-                  Number(event.target.value) || 1
-                );
-                setShopQuantities((current) => ({
-                  ...current,
-                  [item.id]: value
-                }));
-              }}
-            />
-
-            <button
-              className="primary-button"
-              onClick={async () => {
-                try {
-                  const quantity =
-                    shopQuantities[item.id as keyof typeof shopQuantities];
-
-                  await extensionApi.buySphere(
-                    item.id as "pal" | "mega" | "giga" | "hyper",
-                    quantity
-                  );
-
-                  await loadData();
-                } catch (shopError) {
-                  setError(
-                    shopError instanceof Error
-                      ? shopError.message
-                      : `Unable to buy ${item.name}`
-                  );
-                }
-              }}
-            >
-              Buy
-            </button>
-          </div>
-        </article>
-      ))}
-    </div>
-
-    {error && <p className="error-text">{error}</p>}
-  </>
-)}
+              <div className="shop-controls">
+                <input
+                  type="number"
+                  min="1"
+                  value={shopQuantities[item.id as keyof typeof shopQuantities]}
+                  onChange={(event) => {
+                    const value = Math.max(
+                      1,
+                      Number(event.target.value) || 1
+                    );
+                    setShopQuantities((current) => ({
+                      ...current,
+                      [item.id]: value
+                    }));
+                  }}
+                />
+                <button
+                  className="primary-button"
+                  onClick={async () => {
+                    try {
+                      const quantity =
+                        shopQuantities[item.id as keyof typeof shopQuantities];
+                      await extensionApi.buySphere(
+                        item.id as "pal" | "mega" | "giga" | "hyper",
+                        quantity
+                      );
+                      await loadData();
+                    } catch (shopError) {
+                      setError(
+                        shopError instanceof Error
+                          ? shopError.message
+                          : `Unable to buy ${item.name}`
+                      );
+                    }
+                  }}
+                >
+                  Buy
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        {error && <p className="error-text">{error}</p>}
+      </>
+    )}
 
 {inventorySection === "crafting" && (
   <>

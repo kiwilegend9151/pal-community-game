@@ -590,7 +590,7 @@ router.post(
 );
 
 /*
- * Use a Training Manual on the current Partner Pal
+ * Use Training Manuals on the current Partner Pal
  * POST /extension/manuals/use
  */
 router.post(
@@ -602,9 +602,21 @@ router.post(
 
             const body = req.body as {
                 manualType?: "S" | "M" | "L" | "XL";
+                quantity?: number;
             };
 
             const manualType = body.manualType;
+            const quantity = body.quantity ?? 1;
+
+            if (
+                !Number.isSafeInteger(quantity) ||
+                quantity < 1 ||
+                quantity > 100
+            ) {
+                return res.status(400).json({
+                    error: "Quantity must be between 1 and 100"
+                });
+            }
 
             const manuals = {
                 S: {
@@ -632,6 +644,7 @@ router.post(
             }
 
             const manual = manuals[manualType];
+            const totalXp = manual.xp * quantity;
             const PAL_LEVEL_CAP = 80;
 
             const result = await prisma.$transaction(async (tx) => {
@@ -689,16 +702,17 @@ router.post(
                     };
                 }
 
+                // Atomically consume the requested number of manuals.
                 const consumed = await tx.player.updateMany({
                     where: {
                         id: player.id,
                         [manual.field]: {
-                            gte: 1
+                            gte: quantity
                         }
                     },
                     data: {
                         [manual.field]: {
-                            decrement: 1
+                            decrement: quantity
                         }
                     }
                 });
@@ -707,11 +721,12 @@ router.post(
                     return {
                         success: false as const,
                         status: 400,
-                        error: `You don't have any Training Manual ${manualType}`
+                        error: `You don't have enough Training Manual ${manualType}`
                     };
                 }
 
-                let palXp = pal.palXp + manual.xp;
+                // Award XP for every manual used and apply any level-ups.
+                let palXp = pal.palXp + totalXp;
                 let palLevel = pal.level;
 
                 while (
@@ -748,7 +763,8 @@ router.post(
                     success: true as const,
                     species: pal.species,
                     nickname: pal.nickname,
-                    xpAwarded: manual.xp,
+                    quantityUsed: quantity,
+                    xpAwarded: totalXp,
                     level: palLevel,
                     palXp,
                     manuals: updatedPlayer
@@ -762,7 +778,8 @@ router.post(
             }
 
             return res.json({
-                message: `Used Training Manual ${manualType} on ${result.nickname || result.species}. +${result.xpAwarded} XP!`,
+                message: `Used ${result.quantityUsed} Training Manual ${manualType} on ${result.nickname || result.species}. +${result.xpAwarded} XP!`,
+                quantityUsed: result.quantityUsed,
                 xpAwarded: result.xpAwarded,
                 level: result.level,
                 palXp: result.palXp,
