@@ -554,11 +554,11 @@ export async function startDiscordBot(): Promise<void> {
         }
 
         await interaction.editReply(
-          "🎉 **Bonus successfully claimed!**\n\n" +
-          "🔵 3 Hyper Spheres\n" +
-          "📘 5 Training Manual S\n\n" +
-          "Your rewards have been added to your inventory!"
-        );
+  "🎉 **Bonus successfully claimed!**\n\n" +
+  "<:hypersphere:1539688739130056714> 3 Hyper Spheres\n" +
+  "<:TrainingManualS:1568670241226100827> 5 Training Manual S\n\n" +
+  "Your rewards have been added to your inventory!"
+);
         return;
       }
 
