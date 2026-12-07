@@ -17,10 +17,63 @@ import { prisma } from "./database";
 import {
   generateDailyReward,
   updateDailyQuestProgress,
+  getOrCreateDailyQuests,
 } from "./twitch";
 
 const LINK_EXPIRY_MS = 10 * 60 * 1000;
 const DAILY_CHANNEL_ID = "1559232551481245898";
+const PAL_LEVEL_CAP = 80;
+
+type SphereType = "pal" | "mega" | "giga" | "hyper";
+type Difficulty = "normal" | "hard";
+
+const SPHERES: Record<SphereType, {
+  name: string;
+  price: number;
+  field: "palSpheres" | "megaSpheres" | "gigaSpheres" | "hyperSpheres";
+}> = {
+  pal: { name: "Pal Sphere", price: 20, field: "palSpheres" },
+  mega: { name: "Mega Sphere", price: 35, field: "megaSpheres" },
+  giga: { name: "Giga Sphere", price: 55, field: "gigaSpheres" },
+  hyper: { name: "Hyper Sphere", price: 85, field: "hyperSpheres" },
+};
+
+const RECIPES: Record<SphereType, {
+  name: string;
+  paldium: number;
+  wood: number;
+  stone: number;
+  field: "palSpheres" | "megaSpheres" | "gigaSpheres" | "hyperSpheres";
+}> = {
+  pal: {
+    name: "Pal Sphere",
+    paldium: 1,
+    wood: 0,
+    stone: 0,
+    field: "palSpheres",
+  },
+  mega: {
+    name: "Mega Sphere",
+    paldium: 1,
+    wood: 2,
+    stone: 2,
+    field: "megaSpheres",
+  },
+  giga: {
+    name: "Giga Sphere",
+    paldium: 2,
+    wood: 4,
+    stone: 4,
+    field: "gigaSpheres",
+  },
+  hyper: {
+    name: "Hyper Sphere",
+    paldium: 3,
+    wood: 5,
+    stone: 5,
+    field: "hyperSpheres",
+  },
+};
 
 async function getLinkedPlayer(discordId: string) {
   return prisma.player.findUnique({
@@ -28,11 +81,9 @@ async function getLinkedPlayer(discordId: string) {
   });
 }
 
-const PANEL_PAGE_COUNT = 4;
+function getUKBonusPeriod(date = new Date()): string {
+  const shiftedDate = new Date(date.getTime() - 12 * 60 * 60 * 1000);
 
-function getDailyPeriod(now = new Date()): string {
-  // Shifting by 12 hours makes the date boundary occur at 12 PM UK time.
-  const shiftedDate = new Date(now.getTime() - 12 * 60 * 60 * 1000);
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/London",
     year: "numeric",
@@ -40,124 +91,38 @@ function getDailyPeriod(now = new Date()): string {
     day: "2-digit",
   }).formatToParts(shiftedDate);
 
-  const year = parts.find((part) => part.type === "year")?.value ?? "";
-  const month = parts.find((part) => part.type === "month")?.value ?? "";
-  const day = parts.find((part) => part.type === "day")?.value ?? "";
+  const year = parts.find(p => p.type === "year")?.value ?? "";
+  const month = parts.find(p => p.type === "month")?.value ?? "";
+  const day = parts.find(p => p.type === "day")?.value ?? "";
+
   return `${year}-${month}-${day}`;
 }
 
-function createPanelButtons(ownerId: string, page: number) {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setCustomId(`palpanel:${ownerId}:prev:${page}`)
-      .setLabel("◀")
-      .setStyle(ButtonStyle.Secondary)
-      .setDisabled(page === 0),
-    new ButtonBuilder()
-      .setCustomId(`palpanel:${ownerId}:next:${page}`)
-      .setLabel("▶")
-      .setStyle(ButtonStyle.Primary)
-      .setDisabled(page === PANEL_PAGE_COUNT - 1)
-  );
+function formatRemainingTime(milliseconds: number): string {
+  const remaining = Math.max(0, milliseconds);
+  const hours = Math.floor(remaining / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+
+  return `${hours}h ${minutes}m ${seconds}s`;
 }
 
-async function createPanelView(discordId: string, page: number) {
-  const player = await getLinkedPlayer(discordId);
-  if (!player) return null;
-
-  const embed = new EmbedBuilder()
-    .setColor(0x35b6ff)
-    .setFooter({ text: `Page ${page + 1}/${PANEL_PAGE_COUNT} • Pal Community Game` });
-
-  if (page === 0) {
-    const [palCount, expedition] = await Promise.all([
-      prisma.monster.count({ where: { ownerId: player.id } }),
-      prisma.expedition.findUnique({ where: { playerId: player.id } }),
-    ]);
-
-    embed
-      .setTitle("🎮 Pal Community Game — Overview")
-      .setDescription(`Welcome back, **${player.username}**!\n\nUse the buttons below to browse your game information.`)
-      .addFields(
-        { name: "Level", value: `${player.level}`, inline: true },
-        { name: "XP", value: `${player.xp}`, inline: true },
-        { name: "Coins", value: `${player.coins.toLocaleString()}`, inline: true },
-        { name: "Pals Owned", value: `${palCount}`, inline: true },
-        { name: "Total Caught", value: `${player.totalPalsCaught}`, inline: true },
-        { name: "Expedition", value: expedition ? "Active" : "Not active", inline: true }
-      );
-  } else if (page === 1) {
-    const [pals, total] = await Promise.all([
-      prisma.monster.findMany({
-        where: { ownerId: player.id },
-        orderBy: { createdAt: "desc" },
-        take: 10,
-        select: { species: true, nickname: true, level: true, rarity: true, shiny: true },
-      }),
-      prisma.monster.count({ where: { ownerId: player.id } }),
-    ]);
-
-    embed
-      .setTitle(`🐾 ${player.username}'s Pals`)
-      .setDescription(
-        total === 0
-          ? "You haven't caught any Pals yet."
-          : pals.map((pal, index) =>
-              `**${index + 1}.** ${pal.shiny ? "✨ " : ""}${pal.nickname || pal.species} — Lv. ${pal.level} (${pal.rarity})`
-            ).join("\n")
-      )
-      .setFooter({ text: `Showing ${pals.length} of ${total} Pals • Page 2/${PANEL_PAGE_COUNT}` });
-  } else if (page === 2) {
-    embed
-      .setTitle(`🎒 ${player.username}'s Inventory`)
-      .addFields(
-        { name: "💰 Coins", value: player.coins.toLocaleString(), inline: true },
-        { name: "Pal Spheres", value: `${player.palSpheres}`, inline: true },
-        { name: "Mega Spheres", value: `${player.megaSpheres}`, inline: true },
-        { name: "Giga Spheres", value: `${player.gigaSpheres}`, inline: true },
-        { name: "Hyper Spheres", value: `${player.hyperSpheres}`, inline: true },
-        { name: "Paldium", value: `${player.paldium}`, inline: true },
-        { name: "Wood", value: `${player.wood}`, inline: true },
-        { name: "Stone", value: `${player.stone}`, inline: true },
-        { name: "Training Manual S", value: `${player.trainingManualS}`, inline: true },
-        { name: "Training Manual M", value: `${player.trainingManualM}`, inline: true },
-        { name: "Training Manual L", value: `${player.trainingManualL}`, inline: true },
-        { name: "Training Manual XL", value: `${player.trainingManualXL}`, inline: true }
-      )
-      .setDescription("Your currently stored items and materials.");
-  } else {
-    const expedition = await prisma.expedition.findUnique({
-      where: { playerId: player.id },
-      include: { monster: true },
-    });
-
-    embed.setTitle("🚀 Expeditions & Profile");
-    if (expedition) {
-      const remaining = Math.max(0, expedition.completesAt.getTime() - Date.now());
-      const hours = Math.floor(remaining / 3600000);
-      const minutes = Math.floor((remaining % 3600000) / 60000);
-      const seconds = Math.floor((remaining % 60000) / 1000);
-      embed.addFields(
-        { name: "Expedition Pal", value: `${expedition.monster.shiny ? "✨ " : ""}${expedition.monster.nickname || expedition.monster.species}`, inline: true },
-        { name: "Difficulty", value: expedition.difficulty, inline: true },
-        { name: "Status", value: remaining === 0 ? "Ready to claim!" : "Exploring", inline: true },
-        { name: "Time Remaining", value: remaining === 0 ? "Complete!" : `${hours}h ${minutes}m ${seconds}s`, inline: false }
-      );
-    } else {
-      embed.setDescription("You don't currently have an active expedition.");
-    }
-
-    embed.addFields(
-      { name: "Player Level", value: `${player.level}`, inline: true },
-      { name: "Player XP", value: `${player.xp}`, inline: true },
-      { name: "Total Pals Caught", value: `${player.totalPalsCaught}`, inline: true }
-    );
+function getQuestRewardText(quest: {
+  rewardType: string;
+  rewardAmount: number;
+}): string {
+  switch (quest.rewardType) {
+    case "coins":
+      return `${quest.rewardAmount} Coins`;
+    case "giga":
+      return `${quest.rewardAmount} Giga Spheres`;
+    case "hyper":
+      return `${quest.rewardAmount} Hyper Spheres`;
+    case "lucky":
+      return "100 Coins + 5 Hyper Spheres";
+    default:
+      return `${quest.rewardAmount} ${quest.rewardType}`;
   }
-
-  return {
-    embeds: [embed],
-    components: [createPanelButtons(discordId, page)],
-  };
 }
 
 export async function startDiscordBot(): Promise<void> {
@@ -179,20 +144,20 @@ export async function startDiscordBot(): Promise<void> {
       .setDescription("Check whether the bot is online."),
 
     new SlashCommandBuilder()
+      .setName("help")
+      .setDescription("Show Pal Community Game commands."),
+
+    new SlashCommandBuilder()
       .setName("link")
       .setDescription("Link your Discord account to your Twitch player."),
 
     new SlashCommandBuilder()
-      .setName("daily")
-      .setDescription("Claim your daily Pal Community Game reward."),
-
-    new SlashCommandBuilder()
-      .setName("help")
-      .setDescription("Show Pal Community Game Discord commands."),
-
-    new SlashCommandBuilder()
       .setName("panel")
       .setDescription("Open the Pal Community Game panel."),
+
+    new SlashCommandBuilder()
+      .setName("profile")
+      .setDescription("View your player profile."),
 
     new SlashCommandBuilder()
       .setName("pals")
@@ -200,20 +165,87 @@ export async function startDiscordBot(): Promise<void> {
 
     new SlashCommandBuilder()
       .setName("inventory")
-      .setDescription("View your items and materials."),
+      .setDescription("View your inventory."),
+
+    new SlashCommandBuilder()
+      .setName("shop")
+      .setDescription("Buy Pal Spheres.")
+      .addStringOption(option =>
+        option.setName("sphere")
+          .setDescription("Sphere type")
+          .setRequired(true)
+          .addChoices(
+            { name: "Pal Sphere — 20 coins", value: "pal" },
+            { name: "Mega Sphere — 35 coins", value: "mega" },
+            { name: "Giga Sphere — 55 coins", value: "giga" },
+            { name: "Hyper Sphere — 85 coins", value: "hyper" },
+          ))
+      .addIntegerOption(option =>
+        option.setName("amount")
+          .setDescription("Amount to purchase")
+          .setMinValue(1)
+          .setMaxValue(100)
+          .setRequired(true)),
+
+    new SlashCommandBuilder()
+      .setName("craft")
+      .setDescription("Craft Pal Spheres using materials.")
+      .addStringOption(option =>
+        option.setName("sphere")
+          .setDescription("Sphere type")
+          .setRequired(true)
+          .addChoices(
+            { name: "Pal Sphere", value: "pal" },
+            { name: "Mega Sphere", value: "mega" },
+            { name: "Giga Sphere", value: "giga" },
+            { name: "Hyper Sphere", value: "hyper" },
+          ))
+      .addIntegerOption(option =>
+        option.setName("amount")
+          .setDescription("Amount to craft")
+          .setMinValue(1)
+          .setMaxValue(100)
+          .setRequired(true)),
+
+    new SlashCommandBuilder()
+      .setName("quests")
+      .setDescription("View your daily quests.")
+      .addSubcommand(sub =>
+        sub.setName("view").setDescription("View your daily quests."))
+      .addSubcommand(sub =>
+        sub.setName("claim").setDescription("Claim completed quest rewards.")),
 
     new SlashCommandBuilder()
       .setName("expedition")
-      .setDescription("Check your current expedition."),
+      .setDescription("Manage your Pal expeditions.")
+      .addSubcommand(sub =>
+        sub.setName("status").setDescription("Check your expedition."))
+      .addSubcommand(sub =>
+        sub.setName("send")
+          .setDescription("Send a Pal on an expedition.")
+          .addStringOption(option =>
+            option.setName("pal")
+              .setDescription("Name or nickname of your Pal")
+              .setRequired(true))
+          .addStringOption(option =>
+            option.setName("difficulty")
+              .setDescription("Expedition difficulty")
+              .setRequired(true)
+              .addChoices(
+                { name: "Normal — 1 hour", value: "normal" },
+                { name: "Hard — 2 hours", value: "hard" },
+              )))
+      .addSubcommand(sub =>
+        sub.setName("claim").setDescription("Claim completed expedition rewards.")),
 
     new SlashCommandBuilder()
-      .setName("profile")
-      .setDescription("View your Pal Community Game profile."),
+      .setName("daily")
+      .setDescription("Claim your daily reward."),
 
     new SlashCommandBuilder()
       .setName("bonus")
-      .setDescription("Claim your daily bonus rewards. Resets at 12 PM UK time."),
-  ].map((command) => command.toJSON());
+      .setDescription("Claim your daily bonus. Resets at 12 PM UK time."),
+  ].map(command => command.toJSON());
 
   const rest = new REST({ version: "10" }).setToken(token);
 
@@ -223,65 +255,39 @@ export async function startDiscordBot(): Promise<void> {
 
   console.log("Discord slash commands registered.");
 
-  client.on("interactionCreate", async (interaction) => {
+  client.on("interactionCreate", async interaction => {
+    if (!interaction.isChatInputCommand()) return;
+
     try {
-      // Private, owner-checked panel pagination buttons.
-      if (interaction.isButton() && interaction.customId.startsWith("palpanel:")) {
-        const [, ownerId, direction, currentPageText] = interaction.customId.split(":");
-        if (interaction.user.id !== ownerId) {
-          await interaction.reply({
-            content: "This game panel belongs to another player.",
-            ephemeral: true,
-          });
-          return;
-        }
+      const command = interaction.commandName;
 
-        const currentPage = Number(currentPageText);
-        const nextPage = Math.max(
-          0,
-          Math.min(PANEL_PAGE_COUNT - 1, currentPage + (direction === "next" ? 1 : -1))
-        );
-        const view = await createPanelView(ownerId, nextPage);
-
-        if (!view) {
-          await interaction.update({
-            content: "Your linked player could not be found. Use `/link` to connect your account.",
-            embeds: [],
-            components: [],
-          });
-          return;
-        }
-
-        await interaction.update({ content: "", ...view });
-        return;
-      }
-
-      if (!interaction.isChatInputCommand()) return;
       // HELP
-      if (interaction.commandName === "help") {
+      if (command === "help") {
         await interaction.reply({
-          content:
-            "🎮 **Pal Community Game — Commands**\n\n" +
-            "**Game**\n" +
-            "🎮 `/panel` — Open the game panel.\n" +
-            "🐾 `/pals` — View your Pals.\n" +
-            "🎒 `/inventory` — View your inventory.\n" +
-            "🚀 `/expedition` — Check your expedition.\n" +
-            "👤 `/profile` — View your profile.\n\n" +
-            "**Rewards**\n" +
-            "🎁 `/daily` — Claim your daily reward.\n" +
-            "🎉 `/bonus` — Claim your daily bonus (resets at 12 PM UK time).\n\n" +
-            "**Account**\n" +
-            "🔗 `/link` — Link your Twitch account.\n" +
-            "🏓 `/ping` — Check bot status.\n\n" +
-            "Link your Twitch account before using game commands.",
           ephemeral: true,
+          content:
+            "**🎮 Pal Community Game Commands**\n\n" +
+            "**Account**\n" +
+            "`/link` — Link your Twitch account\n" +
+            "`/panel` — Open the game panel\n\n" +
+            "**Game**\n" +
+            "`/profile` — View your profile\n" +
+            "`/pals` — View your Pals\n" +
+            "`/inventory` — View your inventory\n" +
+            "`/shop` — Buy spheres\n" +
+            "`/craft` — Craft spheres\n" +
+            "`/quests` — View or claim quests\n" +
+            "`/expedition` — Send Pals and claim rewards\n\n" +
+            "**Rewards**\n" +
+            "`/daily` — Daily reward\n" +
+            "`/bonus` — Daily bonus\n\n" +
+            "`/ping` — Check bot status",
         });
         return;
       }
 
       // PING
-      if (interaction.commandName === "ping") {
+      if (command === "ping") {
         await interaction.reply({
           content: "🏓 The Pal Community Game bot is online!",
           ephemeral: true,
@@ -290,21 +296,47 @@ export async function startDiscordBot(): Promise<void> {
       }
 
       // PANEL
-      if (interaction.commandName === "panel") {
-        await interaction.deferReply({ ephemeral: true });
+      if (command === "panel") {
+        const panelUrl = process.env.GAME_PANEL_URL;
 
-        const view = await createPanelView(interaction.user.id, 0);
-        if (!view) {
-          await interaction.editReply("🔗 Link your Twitch account first using `/link`.");
+        if (!panelUrl) {
+          await interaction.reply({
+            content: "❌ The game panel URL hasn't been configured.",
+            ephemeral: true,
+          });
           return;
         }
 
-        await interaction.editReply({ content: "", ...view });
+        let validUrl: URL;
+
+        try {
+          validUrl = new URL(panelUrl);
+          if (validUrl.protocol !== "https:") throw new Error("HTTPS required");
+        } catch {
+          await interaction.reply({
+            content: "❌ The configured game panel URL is invalid.",
+            ephemeral: true,
+          });
+          return;
+        }
+
+        await interaction.reply({
+          content: "🎮 **Pal Community Game**\nOpen your game panel below.",
+          ephemeral: true,
+          components: [
+            new ActionRowBuilder<ButtonBuilder>().addComponents(
+              new ButtonBuilder()
+                .setLabel("Open Pal Community Game")
+                .setStyle(ButtonStyle.Link)
+                .setURL(validUrl.toString())
+            ),
+          ],
+        });
         return;
       }
 
-      // LINK
-      if (interaction.commandName === "link") {
+      // LINK TWITCH ACCOUNT
+      if (command === "link") {
         await interaction.deferReply({ ephemeral: true });
 
         const discordId = interaction.user.id;
@@ -316,7 +348,7 @@ export async function startDiscordBot(): Promise<void> {
 
         if (existingLink) {
           await interaction.editReply(
-            `Your Discord account is already linked to Twitch player **${existingLink.username}**.`
+            `Your Discord account is already linked to **${existingLink.username}**.`
           );
           return;
         }
@@ -325,9 +357,7 @@ export async function startDiscordBot(): Promise<void> {
         const redirectUri = process.env.TWITCH_REDIRECT_URI;
 
         if (!twitchClientId || !redirectUri) {
-          await interaction.editReply(
-            "Account linking is temporarily unavailable."
-          );
+          await interaction.editReply("Account linking is temporarily unavailable.");
           return;
         }
 
@@ -344,36 +374,25 @@ export async function startDiscordBot(): Promise<void> {
         });
 
         await prisma.twitchLinkSession.create({
-          data: {
-            state,
-            discordId,
-            expiresAt,
-          },
+          data: { state, discordId, expiresAt },
         });
 
-        const authorizeUrl = new URL(
-          "https://id.twitch.tv/oauth2/authorize"
-        );
-
+        const authorizeUrl = new URL("https://id.twitch.tv/oauth2/authorize");
         authorizeUrl.searchParams.set("client_id", twitchClientId);
         authorizeUrl.searchParams.set("redirect_uri", redirectUri);
         authorizeUrl.searchParams.set("response_type", "code");
         authorizeUrl.searchParams.set("state", state);
 
         await interaction.editReply(
-          [
-            "🔗 **Connect your Twitch account**",
-            "",
-            `[Click here to authorise Twitch](${authorizeUrl.toString()})`,
-            "",
-            "This link expires in 10 minutes and can only be used once.",
-          ].join("\n")
+          "🔗 **Connect your Twitch account**\n\n" +
+          `[Click here to authorise Twitch](${authorizeUrl.toString()})\n\n` +
+          "This link expires in 10 minutes and can only be used once."
         );
         return;
       }
 
       // DAILY
-      if (interaction.commandName === "daily") {
+      if (command === "daily") {
         if (interaction.channelId !== DAILY_CHANNEL_ID) {
           await interaction.reply({
             content: `Please use \`/daily\` in <#${DAILY_CHANNEL_ID}>.`,
@@ -387,31 +406,12 @@ export async function startDiscordBot(): Promise<void> {
         const player = await getLinkedPlayer(interaction.user.id);
 
         if (!player) {
-          await interaction.editReply(
-            "🔗 Link your Twitch account first using `/link`."
-          );
+          await interaction.editReply("🔗 Link your Twitch account first using `/link`.");
           return;
         }
 
         const now = new Date();
-
-        const shiftedDate = new Date(
-          now.getTime() - 12 * 60 * 60 * 1000
-        );
-
-        const parts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Europe/London",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-        }).formatToParts(shiftedDate);
-
-        const year = parts.find(p => p.type === "year")?.value ?? "";
-        const month = parts.find(p => p.type === "month")?.value ?? "";
-        const day = parts.find(p => p.type === "day")?.value ?? "";
-
-        const currentDailyPeriod = `${year}-${month}-${day}`;
-
+        const currentPeriod = getUKBonusPeriod(now);
         const reward = generateDailyReward();
 
         const claimed = await prisma.player.updateMany({
@@ -419,7 +419,7 @@ export async function startDiscordBot(): Promise<void> {
             id: player.id,
             OR: [
               { dailyPeriod: null },
-              { dailyPeriod: { not: currentDailyPeriod } },
+              { dailyPeriod: { not: currentPeriod } },
             ],
           },
           data: {
@@ -429,7 +429,7 @@ export async function startDiscordBot(): Promise<void> {
             gigaSpheres: { increment: reward.gigaSpheres },
             hyperSpheres: { increment: reward.hyperSpheres },
             lastDailyAt: now,
-            dailyPeriod: currentDailyPeriod,
+            dailyPeriod: currentPeriod,
           },
         });
 
@@ -440,16 +440,7 @@ export async function startDiscordBot(): Promise<void> {
           return;
         }
 
-        await updateDailyQuestProgress(
-          player.id,
-          "claim_daily",
-          1
-        );
-
-        const updatedPlayer = await prisma.player.findUnique({
-          where: { id: player.id },
-          select: { coins: true },
-        });
+        await updateDailyQuestProgress(player.id, "claim_daily", 1);
 
         const rewards: string[] = [];
 
@@ -460,14 +451,13 @@ export async function startDiscordBot(): Promise<void> {
         if (reward.hyperSpheres > 0) rewards.push(`${reward.hyperSpheres} Hyper Spheres`);
 
         await interaction.editReply(
-          `🎁 You received a **${reward.tier}** daily reward!\n` +
-          `🎉 ${rewards.join(" • ")}\n` +
-          `💰 Balance: ${updatedPlayer?.coins ?? 0} coins.`
+          `🎁 You received a **${reward.tier}** daily reward!\n\n` +
+          `🎉 ${rewards.join(" • ")}`
         );
         return;
       }
 
-      // ALL REMAINING COMMANDS REQUIRE A LINKED PLAYER
+      // ALL OTHER GAME COMMANDS REQUIRE A LINKED PLAYER
       const player = await getLinkedPlayer(interaction.user.id);
 
       if (!player) {
@@ -478,17 +468,52 @@ export async function startDiscordBot(): Promise<void> {
         return;
       }
 
+      // BONUS — DAILY AT 12 PM UK
+      if (command === "bonus") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const currentPeriod = getUKBonusPeriod();
+
+        const claimed = await prisma.player.updateMany({
+          where: {
+            id: player.id,
+            OR: [
+              { bonusPeriod: null },
+              { bonusPeriod: { not: currentPeriod } },
+            ],
+          },
+          data: {
+            hyperSpheres: { increment: 3 },
+            trainingManualS: { increment: 5 },
+            bonusPeriod: currentPeriod,
+          },
+        });
+
+        if (claimed.count === 0) {
+          await interaction.editReply(
+            "🎁 You've already claimed today's bonus! Your next bonus is available at 12:00 PM UK time."
+          );
+          return;
+        }
+
+        await interaction.editReply(
+          "🎉 **Daily bonus successfully claimed!**\n\n" +
+          "<:hypersphere:1539688739130056714> 3 Hyper Spheres\n" +
+          "<:TrainingManualS:1568670241226100827> 5 Training Manual S\n\n" +
+          "Your rewards have been added to your inventory!"
+        );
+        return;
+      }
+
       // PROFILE
-      if (interaction.commandName === "profile") {
+      if (command === "profile") {
         await interaction.deferReply({ ephemeral: true });
 
         const profile = await prisma.player.findUnique({
           where: { id: player.id },
           include: {
             partnerPal: true,
-            _count: {
-              select: { monsters: true },
-            },
+            _count: { select: { monsters: true } },
           },
         });
 
@@ -496,6 +521,8 @@ export async function startDiscordBot(): Promise<void> {
           await interaction.editReply("Player profile not found.");
           return;
         }
+
+        const nextLevelXP = profile.level * 100;
 
         const embed = new EmbedBuilder()
           .setColor(0x35b6ff)
@@ -509,8 +536,15 @@ export async function startDiscordBot(): Promise<void> {
             {
               name: "Partner Pal",
               value: profile.partnerPal
-                ? `${profile.partnerPal.shiny ? "✨ " : ""}${profile.partnerPal.nickname || profile.partnerPal.species} (Level ${profile.partnerPal.level})`
+                ? `${profile.partnerPal.shiny ? "✨ " : ""}${profile.partnerPal.nickname || profile.partnerPal.species} — Level ${profile.partnerPal.level}`
                 : "None selected",
+              inline: false,
+            },
+            {
+              name: "Partner Pal XP",
+              value: profile.partnerPal
+                ? `${profile.partnerPal.palXp} / ${profile.partnerPal.level * 100}`
+                : "No Partner Pal selected",
               inline: false,
             }
           );
@@ -520,15 +554,16 @@ export async function startDiscordBot(): Promise<void> {
       }
 
       // PALS
-      if (interaction.commandName === "pals") {
+      if (command === "pals") {
         await interaction.deferReply({ ephemeral: true });
 
         const [pals, total] = await Promise.all([
           prisma.monster.findMany({
             where: { ownerId: player.id },
             orderBy: { createdAt: "desc" },
-            take: 15,
+            take: 20,
             select: {
+              id: true,
               species: true,
               nickname: true,
               level: true,
@@ -536,9 +571,7 @@ export async function startDiscordBot(): Promise<void> {
               shiny: true,
             },
           }),
-          prisma.monster.count({
-            where: { ownerId: player.id },
-          }),
+          prisma.monster.count({ where: { ownerId: player.id } }),
         ]);
 
         if (total === 0) {
@@ -549,7 +582,6 @@ export async function startDiscordBot(): Promise<void> {
         const description = pals.map((pal, index) => {
           const name = pal.nickname || pal.species;
           const shiny = pal.shiny ? "✨ " : "";
-
           return `**${index + 1}.** ${shiny}${name} — Level ${pal.level} (${pal.rarity})`;
         }).join("\n");
 
@@ -557,16 +589,14 @@ export async function startDiscordBot(): Promise<void> {
           .setColor(0x35b6ff)
           .setTitle(`🐾 ${player.username}'s Pals`)
           .setDescription(description)
-          .setFooter({
-            text: `Showing ${pals.length} of ${total} Pals`,
-          });
+          .setFooter({ text: `Showing ${pals.length} of ${total} Pals` });
 
         await interaction.editReply({ embeds: [embed] });
         return;
       }
 
       // INVENTORY
-      if (interaction.commandName === "inventory") {
+      if (command === "inventory") {
         await interaction.deferReply({ ephemeral: true });
 
         const inventory = await prisma.player.findUnique({
@@ -593,142 +623,465 @@ export async function startDiscordBot(): Promise<void> {
             { name: "Training Manual S", value: `${inventory.trainingManualS}`, inline: true },
             { name: "Training Manual M", value: `${inventory.trainingManualM}`, inline: true },
             { name: "Training Manual L", value: `${inventory.trainingManualL}`, inline: true },
-            { name: "Training Manual XL", value: `${inventory.trainingManualXL}`, inline: true }
+            { name: "Training Manual XL", value: `${inventory.trainingManualXL}`, inline: true },
           );
 
         await interaction.editReply({ embeds: [embed] });
         return;
       }
 
-      // EXPEDITION
-      if (interaction.commandName === "expedition") {
+      // SHOP
+      if (command === "shop") {
         await interaction.deferReply({ ephemeral: true });
 
-        const expedition = await prisma.expedition.findUnique({
-          where: { playerId: player.id },
-          include: { monster: true },
-        });
+        const sphereType = interaction.options.getString("sphere", true) as SphereType;
+        const quantity = interaction.options.getInteger("amount", true);
+        const sphere = SPHERES[sphereType];
+        const totalPrice = sphere.price * quantity;
 
-        if (!expedition) {
-          await interaction.editReply(
-            "🚀 You don't currently have an active expedition."
-          );
-          return;
-        }
-
-        const remaining = Math.max(
-          0,
-          expedition.completesAt.getTime() - Date.now()
-        );
-
-        const hours = Math.floor(remaining / 3600000);
-        const minutes = Math.floor((remaining % 3600000) / 60000);
-        const seconds = Math.floor((remaining % 60000) / 1000);
-
-        const finished = remaining === 0;
-
-        const embed = new EmbedBuilder()
-          .setColor(finished ? 0x35cc75 : 0x35b6ff)
-          .setTitle("🚀 Expedition Status")
-          .addFields(
-            {
-              name: "Pal",
-              value: `${expedition.monster.shiny ? "✨ " : ""}${expedition.monster.nickname || expedition.monster.species}`,
-              inline: true,
-            },
-            {
-              name: "Difficulty",
-              value: expedition.difficulty,
-              inline: true,
-            },
-            {
-              name: "Status",
-              value: finished ? "Ready to claim!" : "Exploring",
-              inline: true,
-            },
-            {
-              name: "Time Remaining",
-              value: finished ? "Complete!" : `${hours}h ${minutes}m ${seconds}s`,
-              inline: false,
-            }
-          );
-
-        await interaction.editReply({
-          content: finished
-            ? "🎉 Your Pal has returned! Claim the rewards in the game panel."
-            : "",
-          embeds: [embed],
-        });
-        return;
-      }
-
-      // BONUS
-      if (interaction.commandName === "bonus") {
-        await interaction.deferReply({ ephemeral: true });
-
-        const currentBonusPeriod = getDailyPeriod();
-
-        const claimed = await prisma.player.updateMany({
+        const result = await prisma.player.updateMany({
           where: {
             id: player.id,
-            OR: [
-              { bonusPeriod: null },
-              { bonusPeriod: { not: currentBonusPeriod } },
-            ],
+            coins: { gte: totalPrice },
           },
           data: {
-            hyperSpheres: { increment: 3 },
-            trainingManualS: { increment: 5 },
-            bonusPeriod: currentBonusPeriod,
+            coins: { decrement: totalPrice },
+            [sphere.field]: { increment: quantity },
           },
         });
 
-        if (claimed.count === 0) {
+        if (result.count !== 1) {
           await interaction.editReply(
-            "🎁 You've already claimed today's bonus. Your next bonus is available at 12:00 PM UK time."
+            `❌ You need ${totalPrice.toLocaleString()} coins to buy ${quantity} ${sphere.name}${quantity === 1 ? "" : "s"}.`
           );
           return;
         }
 
         await interaction.editReply(
-  "🎉 **Bonus successfully claimed!**\n\n" +
-  "<:hypersphere:1539688739130056714> 3 Hyper Spheres\n" +
-  "<:TrainingManualS:1568670241226100827> 5 Training Manual S\n\n" +
-  "Your rewards have been added to your inventory!"
-);
+          `🛒 Successfully purchased **${quantity} ${sphere.name}${quantity === 1 ? "" : "s"}** for **${totalPrice.toLocaleString()} coins**.`
+        );
         return;
       }
 
-    } catch (error) {
-      const interactionLabel = interaction.isChatInputCommand()
-        ? interaction.commandName
-        : interaction.isButton()
-          ? "panel-button"
-          : "non-command interaction";
+      // CRAFTING
+      if (command === "craft") {
+        await interaction.deferReply({ ephemeral: true });
 
+        const sphereType = interaction.options.getString("sphere", true) as SphereType;
+        const quantity = interaction.options.getInteger("amount", true);
+        const recipe = RECIPES[sphereType];
+
+        const requiredPaldium = recipe.paldium * quantity;
+        const requiredWood = recipe.wood * quantity;
+        const requiredStone = recipe.stone * quantity;
+
+        const result = await prisma.player.updateMany({
+          where: {
+            id: player.id,
+            paldium: { gte: requiredPaldium },
+            wood: { gte: requiredWood },
+            stone: { gte: requiredStone },
+          },
+          data: {
+            paldium: { decrement: requiredPaldium },
+            wood: { decrement: requiredWood },
+            stone: { decrement: requiredStone },
+            [recipe.field]: { increment: quantity },
+          },
+        });
+
+        if (result.count !== 1) {
+          await interaction.editReply(
+            `❌ You need ${requiredPaldium} Paldium, ${requiredWood} Wood and ${requiredStone} Stone to craft ${quantity} ${recipe.name}${quantity === 1 ? "" : "s"}.`
+          );
+          return;
+        }
+
+        await updateDailyQuestProgress(player.id, "craft_spheres", quantity);
+
+        await interaction.editReply(
+          `🔨 Successfully crafted **${quantity} ${recipe.name}${quantity === 1 ? "" : "s"}**!\n\n` +
+          `Materials used: ${requiredPaldium} Paldium, ${requiredWood} Wood and ${requiredStone} Stone.`
+        );
+        return;
+      }
+
+      // QUESTS
+      if (command === "quests") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const subcommand = interaction.options.getSubcommand();
+
+        const quests = await getOrCreateDailyQuests(player.id);
+
+        if (subcommand === "view") {
+          if (quests.length === 0) {
+            await interaction.editReply("You don't have any daily quests.");
+            return;
+          }
+
+          const description = quests.map((quest, index) => {
+            const progress = Math.min(quest.progress, quest.target);
+            const status = quest.claimed
+              ? "✅ Claimed"
+              : quest.completed
+                ? "🎁 Ready to claim"
+                : `${progress}/${quest.target}`;
+
+            return `**${index + 1}. ${quest.title}**\n${status} • ${getQuestRewardText(quest)}`;
+          }).join("\n\n");
+
+          const embed = new EmbedBuilder()
+            .setColor(0x35b6ff)
+            .setTitle("📋 Daily Quests")
+            .setDescription(description)
+            .setFooter({ text: "Use /quests claim to collect completed rewards." });
+
+          await interaction.editReply({ embeds: [embed] });
+          return;
+        }
+
+        if (subcommand === "claim") {
+          const claimable = quests.filter(quest => quest.completed && !quest.claimed);
+
+          if (claimable.length === 0) {
+            await interaction.editReply("📋 You have no completed quest rewards to claim.");
+            return;
+          }
+
+          let coins = 0;
+          let gigaSpheres = 0;
+          let hyperSpheres = 0;
+
+          for (const quest of claimable) {
+            if (quest.rewardType === "coins") coins += quest.rewardAmount;
+            if (quest.rewardType === "giga") gigaSpheres += quest.rewardAmount;
+            if (quest.rewardType === "hyper") hyperSpheres += quest.rewardAmount;
+
+            if (quest.rewardType === "lucky") {
+              coins += 100;
+              hyperSpheres += 5;
+            }
+          }
+
+          await prisma.$transaction(async tx => {
+            const claimed = await tx.dailyQuest.updateMany({
+              where: {
+                id: { in: claimable.map(quest => quest.id) },
+                playerId: player.id,
+                completed: true,
+                claimed: false,
+              },
+              data: { claimed: true },
+            });
+
+            if (claimed.count !== claimable.length) {
+              throw new Error("Some quest rewards have already been claimed.");
+            }
+
+            await tx.player.update({
+              where: { id: player.id },
+              data: {
+                coins: { increment: coins },
+                gigaSpheres: { increment: gigaSpheres },
+                hyperSpheres: { increment: hyperSpheres },
+              },
+            });
+          });
+
+          const rewards: string[] = [];
+          if (coins > 0) rewards.push(`${coins} Coins`);
+          if (gigaSpheres > 0) rewards.push(`${gigaSpheres} Giga Spheres`);
+          if (hyperSpheres > 0) rewards.push(`${hyperSpheres} Hyper Spheres`);
+
+          await interaction.editReply(
+            `🎁 Claimed **${claimable.length} quest rewards**!\n${rewards.join(" • ")}`
+          );
+          return;
+        }
+      }
+
+      // EXPEDITION
+      if (command === "expedition") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const subcommand = interaction.options.getSubcommand();
+
+        if (subcommand === "status") {
+          const expedition = await prisma.expedition.findUnique({
+            where: { playerId: player.id },
+            include: { monster: true },
+          });
+
+          if (!expedition) {
+            await interaction.editReply("🚀 You don't currently have an active expedition.");
+            return;
+          }
+
+          const remaining = expedition.completesAt.getTime() - Date.now();
+          const finished = remaining <= 0;
+
+          const embed = new EmbedBuilder()
+            .setColor(finished ? 0x35cc75 : 0x35b6ff)
+            .setTitle("🚀 Expedition Status")
+            .addFields(
+              {
+                name: "Pal",
+                value: `${expedition.monster.shiny ? "✨ " : ""}${expedition.monster.nickname || expedition.monster.species}`,
+                inline: true,
+              },
+              { name: "Difficulty", value: expedition.difficulty, inline: true },
+              { name: "Status", value: finished ? "Ready to claim!" : "Exploring", inline: true },
+              {
+                name: "Time Remaining",
+                value: finished ? "Complete!" : formatRemainingTime(remaining),
+                inline: false,
+              },
+            );
+
+          await interaction.editReply({
+            content: finished ? "🎉 Your Pal has returned! Use `/expedition claim` to collect the rewards." : "",
+            embeds: [embed],
+          });
+          return;
+        }
+
+        if (subcommand === "send") {
+          const requestedName = interaction.options.getString("pal", true).trim();
+          const difficulty = interaction.options.getString("difficulty", true) as Difficulty;
+
+          const playerWithPals = await prisma.player.findUnique({
+            where: { id: player.id },
+            include: {
+              expedition: true,
+              monsters: { include: { expedition: true } },
+            },
+          });
+
+          if (!playerWithPals) {
+            await interaction.editReply("Player not found.");
+            return;
+          }
+
+          if (playerWithPals.expedition) {
+            await interaction.editReply("⏳ You already have an active expedition. Claim it before starting another.");
+            return;
+          }
+
+          const selectedPal = playerWithPals.monsters.find(monster =>
+            (
+              monster.species.toLowerCase() === requestedName.toLowerCase() ||
+              (monster.nickname ?? "").toLowerCase() === requestedName.toLowerCase()
+            ) && monster.expedition === null
+          );
+
+          if (!selectedPal) {
+            await interaction.editReply(`❌ You don't own an available Pal named **${requestedName}**.`);
+            return;
+          }
+
+          if (difficulty === "hard" && selectedPal.level < 40) {
+            await interaction.editReply("❌ Your Pal must be at least level 40 for a Hard Expedition.");
+            return;
+          }
+
+          const isHard = difficulty === "hard";
+          const startedAt = new Date();
+          const completesAt = new Date(
+            startedAt.getTime() + (isHard ? 2 : 1) * 60 * 60 * 1000
+          );
+
+          await prisma.expedition.create({
+            data: {
+              playerId: player.id,
+              monsterId: selectedPal.id,
+              difficulty,
+              startedAt,
+              completesAt,
+
+              coinReward: isHard
+                ? Math.floor(Math.random() * 151) + 100
+                : Math.floor(Math.random() * 76) + 25,
+
+              palSphereReward: isHard
+                ? 0
+                : Math.floor(Math.random() * 4),
+
+              megaSphereReward: isHard
+                ? Math.floor(Math.random() * 5) + 1
+                : 0,
+
+              paldiumReward: isHard
+                ? Math.floor(Math.random() * 8) + 5
+                : Math.floor(Math.random() * 5) + 1,
+
+              woodReward: isHard
+                ? Math.floor(Math.random() * 8) + 5
+                : Math.floor(Math.random() * 6),
+
+              stoneReward: isHard
+                ? Math.floor(Math.random() * 8) + 5
+                : Math.floor(Math.random() * 6),
+
+              trainingManualSReward: isHard
+                ? Math.floor(Math.random() * 4)
+                : 0,
+
+              trainingManualMReward: isHard
+                ? (Math.random() < 0.05 ? 1 : 0)
+                : 0,
+
+              palXpReward: isHard ? 200 : 0,
+            },
+          });
+
+          await interaction.editReply(
+            `🚀 **${selectedPal.nickname || selectedPal.species}** has been sent on a **${difficulty}** expedition!\n` +
+            `Duration: ${isHard ? "2 hours" : "1 hour"}.\n` +
+            "Use `/expedition status` to check progress."
+          );
+          return;
+        }
+
+        if (subcommand === "claim") {
+          const result = await prisma.$transaction(async tx => {
+            const currentPlayer = await tx.player.findUnique({
+              where: { id: player.id },
+              include: {
+                expedition: { include: { monster: true } },
+              },
+            });
+
+            if (!currentPlayer?.expedition) {
+              throw new Error("You don't have an expedition to claim.");
+            }
+
+            const expedition = currentPlayer.expedition;
+
+            if (expedition.completesAt.getTime() > Date.now()) {
+              throw new Error("Your expedition hasn't finished yet.");
+            }
+
+            const deleted = await tx.expedition.deleteMany({
+              where: {
+                id: expedition.id,
+                playerId: player.id,
+                completesAt: { lte: new Date() },
+              },
+            });
+
+            if (deleted.count !== 1) {
+              throw new Error("This expedition has already been claimed.");
+            }
+
+            const monster = expedition.monster;
+            const megaSphereReward = expedition.megaSphereReward ?? 0;
+            const manualSReward = expedition.trainingManualSReward ?? 0;
+            const manualMReward = expedition.trainingManualMReward ?? 0;
+            const palXpReward = expedition.palXpReward ||
+              (expedition.difficulty === "hard" ? 200 : 100);
+
+            let palXp = monster.palXp;
+            let palLevel = monster.level;
+            let levelUps = 0;
+
+            if (palLevel < PAL_LEVEL_CAP) {
+              palXp += palXpReward;
+
+              while (palLevel < PAL_LEVEL_CAP && palXp >= palLevel * 100) {
+                palXp -= palLevel * 100;
+                palLevel++;
+                levelUps++;
+              }
+
+              await tx.monster.update({
+                where: { id: monster.id },
+                data: { palXp, level: palLevel },
+              });
+            }
+
+            await tx.player.update({
+              where: { id: player.id },
+              data: {
+                coins: { increment: expedition.coinReward },
+                palSpheres: { increment: expedition.palSphereReward },
+                megaSpheres: { increment: megaSphereReward },
+                paldium: { increment: expedition.paldiumReward },
+                wood: { increment: expedition.woodReward },
+                stone: { increment: expedition.stoneReward },
+                trainingManualS: { increment: manualSReward },
+                trainingManualM: { increment: manualMReward },
+              },
+            });
+
+            return {
+              species: monster.nickname || monster.species,
+              difficulty: expedition.difficulty,
+              coinReward: expedition.coinReward,
+              palSphereReward: expedition.palSphereReward,
+              megaSphereReward,
+              paldiumReward: expedition.paldiumReward,
+              woodReward: expedition.woodReward,
+              stoneReward: expedition.stoneReward,
+              manualSReward,
+              manualMReward,
+              palXpReward,
+              palXp,
+              palLevel,
+              levelUps,
+            };
+          });
+
+          await updateDailyQuestProgress(player.id, "complete_expedition", 1);
+
+          const rewards = [
+            `${result.coinReward} coins`,
+            ...(result.palSphereReward > 0 ? [`${result.palSphereReward} Pal Spheres`] : []),
+            ...(result.megaSphereReward > 0 ? [`${result.megaSphereReward} Mega Spheres`] : []),
+            `${result.paldiumReward} Paldium`,
+            `${result.woodReward} Wood`,
+            `${result.stoneReward} Stone`,
+            ...(result.manualSReward > 0 ? [`${result.manualSReward} Training Manual S`] : []),
+            ...(result.manualMReward > 0 ? [`${result.manualMReward} Training Manual M`] : []),
+          ];
+
+          await interaction.editReply(
+            `🎉 **${result.species}** returned from its ${result.difficulty} expedition!\n\n` +
+            `${rewards.join("\n")}\n\n` +
+            `🐾 +${result.palXpReward} Pal XP\n` +
+            `Pal Level: ${result.palLevel} (${result.palXp}/${result.palLevel * 100} XP)` +
+            (result.levelUps > 0 ? `\n🎉 Levelled up ${result.levelUps} time(s)!` : "")
+          );
+          return;
+        }
+      }
+
+    } catch (error) {
       console.error(
-        `Discord interaction failed (${interactionLabel}):`,
+        `Discord command failed (${interaction.commandName}):`,
         error
       );
 
-      const message =
-        "❌ Something went wrong while processing your command. Please try again later.";
+      const message = error instanceof Error
+        ? `❌ ${error.message}`
+        : "❌ Something went wrong while processing your command.";
 
-      // Not every Discord interaction can send or edit a reply.
-      if (interaction.isRepliable()) {
-        if (interaction.deferred || interaction.replied) {
-          await interaction.editReply({ content: message, embeds: [] }).catch(() => {});
-        } else {
-          await interaction.reply({
-            content: message,
-            ephemeral: true,
-          }).catch(() => {});
-        }
+      if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({
+          content: message,
+          embeds: [],
+          components: [],
+        }).catch(() => {});
+      } else {
+        await interaction.reply({
+          content: message,
+          ephemeral: true,
+        }).catch(() => {});
       }
     }
   });
 
-  client.once("clientReady", (readyClient) => {
+  client.once("clientReady", readyClient => {
     console.log(`Discord bot logged in as ${readyClient.user.tag}`);
   });
 
