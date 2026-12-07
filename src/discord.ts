@@ -5,7 +5,12 @@ import {
   REST,
   Routes,
   SlashCommandBuilder,
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
 } from "discord.js";
+
 import { randomBytes } from "node:crypto";
 import { prisma } from "./database";
 
@@ -17,14 +22,18 @@ import {
 const LINK_EXPIRY_MS = 10 * 60 * 1000;
 const DAILY_CHANNEL_ID = "1559232551481245898";
 
+async function getLinkedPlayer(discordId: string) {
+  return prisma.player.findUnique({
+    where: { discordId },
+  });
+}
+
 export async function startDiscordBot(): Promise<void> {
   const token = process.env.DISCORD_BOT_TOKEN;
   const clientId = process.env.DISCORD_CLIENT_ID;
 
   if (!token || !clientId) {
-    console.error(
-      "Discord bot not started: missing Discord environment variables."
-    );
+    console.error("Discord bot not started: missing environment variables.");
     return;
   }
 
@@ -32,24 +41,47 @@ export async function startDiscordBot(): Promise<void> {
     intents: [GatewayIntentBits.Guilds],
   });
 
+  const commands = [
+    new SlashCommandBuilder()
+      .setName("ping")
+      .setDescription("Check whether the bot is online."),
 
+    new SlashCommandBuilder()
+      .setName("link")
+      .setDescription("Link your Discord account to your Twitch player."),
 
-const commands = [
-  new SlashCommandBuilder()
-    .setName("ping")
-    .setDescription("Check whether the bot is online."),
-  new SlashCommandBuilder()
-    .setName("link")
-    .setDescription("Link your Discord account to your Twitch player."),
-  new SlashCommandBuilder()
-    .setName("daily")
-    .setDescription("Claim your daily Pal Community Game reward."),
-  new SlashCommandBuilder()
-    .setName("help")
-    .setDescription("Show Pal Community Game Discord commands."),
-].map((command) => command.toJSON());
+    new SlashCommandBuilder()
+      .setName("daily")
+      .setDescription("Claim your daily Pal Community Game reward."),
 
+    new SlashCommandBuilder()
+      .setName("help")
+      .setDescription("Show Pal Community Game Discord commands."),
 
+    new SlashCommandBuilder()
+      .setName("panel")
+      .setDescription("Open the Pal Community Game panel."),
+
+    new SlashCommandBuilder()
+      .setName("pals")
+      .setDescription("View your owned Pals."),
+
+    new SlashCommandBuilder()
+      .setName("inventory")
+      .setDescription("View your items and materials."),
+
+    new SlashCommandBuilder()
+      .setName("expedition")
+      .setDescription("Check your current expedition."),
+
+    new SlashCommandBuilder()
+      .setName("profile")
+      .setDescription("View your Pal Community Game profile."),
+
+    new SlashCommandBuilder()
+      .setName("bonus")
+      .setDescription("Claim your one-time bonus rewards."),
+  ].map((command) => command.toJSON());
 
   const rest = new REST({ version: "10" }).setToken(token);
 
@@ -57,49 +89,170 @@ const commands = [
     body: commands,
   });
 
+  console.log("Discord slash commands registered.");
+
   client.on("interactionCreate", async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
 
-
-if (interaction.commandName === "help") {
-  await interaction.reply({
-    content:
-      "🎮 **Pal Community Game — Discord Commands**\n\n" +
-      "🎁 `/daily` — Claim your daily reward in the designated daily channel.\n" +
-      "🔗 `/link` — Link your Discord account to your Twitch player.\n" +
-      "🏓 `/ping` — Check whether the bot is online.\n\n" +
-      "Make sure you link your Twitch account before claiming Discord rewards!",
-    ephemeral: true,
-  });
-  return;
-}
-
-
-    if (interaction.commandName === "ping") {
-      await interaction.reply({
-        content: "🏓 The Pal Community Game bot is online!",
-        ephemeral: true,
-      });
-      return;
-    }
-
-
-    if (interaction.commandName === "daily") {
-      if (interaction.channelId !== DAILY_CHANNEL_ID) {
+    try {
+      // HELP
+      if (interaction.commandName === "help") {
         await interaction.reply({
-          content: "Please use `/daily` in <#1559232551481245898>.",
+          content:
+            "🎮 **Pal Community Game — Commands**\n\n" +
+            "**Game**\n" +
+            "🎮 `/panel` — Open the game panel.\n" +
+            "🐾 `/pals` — View your Pals.\n" +
+            "🎒 `/inventory` — View your inventory.\n" +
+            "🚀 `/expedition` — Check your expedition.\n" +
+            "👤 `/profile` — View your profile.\n\n" +
+            "**Rewards**\n" +
+            "🎁 `/daily` — Claim your daily reward.\n" +
+            "🎉 `/bonus` — Claim your one-time bonus.\n\n" +
+            "**Account**\n" +
+            "🔗 `/link` — Link your Twitch account.\n" +
+            "🏓 `/ping` — Check bot status.\n\n" +
+            "Link your Twitch account before using game commands.",
           ephemeral: true,
         });
         return;
       }
 
-      await interaction.deferReply();
-
-      try {
-        const player = await prisma.player.findUnique({
-          where: { discordId: interaction.user.id },
-          select: { id: true },
+      // PING
+      if (interaction.commandName === "ping") {
+        await interaction.reply({
+          content: "🏓 The Pal Community Game bot is online!",
+          ephemeral: true,
         });
+        return;
+      }
+
+      // PANEL
+      if (interaction.commandName === "panel") {
+        const panelUrl = process.env.GAME_PANEL_URL;
+
+        if (!panelUrl) {
+          await interaction.reply({
+            content:
+              "❌ The game panel URL hasn't been configured yet.",
+            ephemeral: true,
+          });
+          return;
+        }
+
+        let validUrl: URL;
+
+        try {
+          validUrl = new URL(panelUrl);
+
+          if (validUrl.protocol !== "https:") {
+            throw new Error("HTTPS required");
+          }
+        } catch {
+          await interaction.reply({
+            content: "❌ The configured game panel URL is invalid.",
+            ephemeral: true,
+          });
+          return;
+        }
+
+        await interaction.reply({
+          content: "🎮 **Pal Community Game**\nOpen your game panel below.",
+          components: [
+            new ActionRowBuilder<ButtonBuilder>().addComponents(
+              new ButtonBuilder()
+                .setLabel("Open Pal Community Game")
+                .setStyle(ButtonStyle.Link)
+                .setURL(validUrl.toString())
+            ),
+          ],
+          ephemeral: true,
+        });
+        return;
+      }
+
+      // LINK
+      if (interaction.commandName === "link") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const discordId = interaction.user.id;
+
+        const existingLink = await prisma.player.findUnique({
+          where: { discordId },
+          select: { username: true },
+        });
+
+        if (existingLink) {
+          await interaction.editReply(
+            `Your Discord account is already linked to Twitch player **${existingLink.username}**.`
+          );
+          return;
+        }
+
+        const twitchClientId = process.env.TWITCH_CLIENT_ID;
+        const redirectUri = process.env.TWITCH_REDIRECT_URI;
+
+        if (!twitchClientId || !redirectUri) {
+          await interaction.editReply(
+            "Account linking is temporarily unavailable."
+          );
+          return;
+        }
+
+        const state = randomBytes(32).toString("hex");
+        const expiresAt = new Date(Date.now() + LINK_EXPIRY_MS);
+
+        await prisma.twitchLinkSession.deleteMany({
+          where: {
+            OR: [
+              { discordId },
+              { expiresAt: { lt: new Date() } },
+            ],
+          },
+        });
+
+        await prisma.twitchLinkSession.create({
+          data: {
+            state,
+            discordId,
+            expiresAt,
+          },
+        });
+
+        const authorizeUrl = new URL(
+          "https://id.twitch.tv/oauth2/authorize"
+        );
+
+        authorizeUrl.searchParams.set("client_id", twitchClientId);
+        authorizeUrl.searchParams.set("redirect_uri", redirectUri);
+        authorizeUrl.searchParams.set("response_type", "code");
+        authorizeUrl.searchParams.set("state", state);
+
+        await interaction.editReply(
+          [
+            "🔗 **Connect your Twitch account**",
+            "",
+            `[Click here to authorise Twitch](${authorizeUrl.toString()})`,
+            "",
+            "This link expires in 10 minutes and can only be used once.",
+          ].join("\n")
+        );
+        return;
+      }
+
+      // DAILY
+      if (interaction.commandName === "daily") {
+        if (interaction.channelId !== DAILY_CHANNEL_ID) {
+          await interaction.reply({
+            content: `Please use \`/daily\` in <#${DAILY_CHANNEL_ID}>.`,
+            ephemeral: true,
+          });
+          return;
+        }
+
+        await interaction.deferReply();
+
+        const player = await getLinkedPlayer(interaction.user.id);
 
         if (!player) {
           await interaction.editReply(
@@ -109,6 +262,7 @@ if (interaction.commandName === "help") {
         }
 
         const now = new Date();
+
         const shiftedDate = new Date(
           now.getTime() - 12 * 60 * 60 * 1000
         );
@@ -123,6 +277,7 @@ if (interaction.commandName === "help") {
         const year = parts.find(p => p.type === "year")?.value ?? "";
         const month = parts.find(p => p.type === "month")?.value ?? "";
         const day = parts.find(p => p.type === "day")?.value ?? "";
+
         const currentDailyPeriod = `${year}-${month}-${day}`;
 
         const reward = generateDailyReward();
@@ -153,7 +308,11 @@ if (interaction.commandName === "help") {
           return;
         }
 
-        await updateDailyQuestProgress(player.id, "claim_daily", 1);
+        await updateDailyQuestProgress(
+          player.id,
+          "claim_daily",
+          1
+        );
 
         const updatedPlayer = await prisma.player.findUnique({
           where: { id: player.id },
@@ -161,6 +320,7 @@ if (interaction.commandName === "help") {
         });
 
         const rewards: string[] = [];
+
         if (reward.coins > 0) rewards.push(`${reward.coins} coins`);
         if (reward.palSpheres > 0) rewards.push(`${reward.palSpheres} Pal Spheres`);
         if (reward.megaSpheres > 0) rewards.push(`${reward.megaSpheres} Mega Spheres`);
@@ -172,91 +332,253 @@ if (interaction.commandName === "help") {
           `🎉 ${rewards.join(" • ")}\n` +
           `💰 Balance: ${updatedPlayer?.coins ?? 0} coins.`
         );
-      } catch (error) {
-        console.error("Discord daily command failed:", error);
-        await interaction.editReply(
-          "❌ Your daily reward couldn't be claimed. Please try again later."
-        );
+        return;
       }
 
-      return;
-    }
+      // ALL REMAINING COMMANDS REQUIRE A LINKED PLAYER
+      const player = await getLinkedPlayer(interaction.user.id);
 
-    if (interaction.commandName !== "link") return;
+      if (!player) {
+        await interaction.reply({
+          content: "🔗 Link your Twitch account first using `/link`.",
+          ephemeral: true,
+        });
+        return;
+      }
 
-    await interaction.deferReply({ ephemeral: true });
+      // PROFILE
+      if (interaction.commandName === "profile") {
+        await interaction.deferReply({ ephemeral: true });
 
-    try {
-      const discordId = interaction.user.id;
+        const profile = await prisma.player.findUnique({
+          where: { id: player.id },
+          include: {
+            partnerPal: true,
+            _count: {
+              select: { monsters: true },
+            },
+          },
+        });
 
-      const existingLink = await prisma.player.findUnique({
-        where: { discordId },
-        select: { username: true },
-      });
+        if (!profile) {
+          await interaction.editReply("Player profile not found.");
+          return;
+        }
 
-      if (existingLink) {
+        const embed = new EmbedBuilder()
+          .setColor(0x35b6ff)
+          .setTitle(`👤 ${profile.username}`)
+          .addFields(
+            { name: "Level", value: `${profile.level}`, inline: true },
+            { name: "XP", value: `${profile.xp}`, inline: true },
+            { name: "Coins", value: `${profile.coins.toLocaleString()}`, inline: true },
+            { name: "Pals Owned", value: `${profile._count.monsters}`, inline: true },
+            { name: "Total Caught", value: `${profile.totalPalsCaught}`, inline: true },
+            {
+              name: "Partner Pal",
+              value: profile.partnerPal
+                ? `${profile.partnerPal.shiny ? "✨ " : ""}${profile.partnerPal.nickname || profile.partnerPal.species} (Level ${profile.partnerPal.level})`
+                : "None selected",
+              inline: false,
+            }
+          );
+
+        await interaction.editReply({ embeds: [embed] });
+        return;
+      }
+
+      // PALS
+      if (interaction.commandName === "pals") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const [pals, total] = await Promise.all([
+          prisma.monster.findMany({
+            where: { ownerId: player.id },
+            orderBy: { createdAt: "desc" },
+            take: 15,
+            select: {
+              species: true,
+              nickname: true,
+              level: true,
+              rarity: true,
+              shiny: true,
+            },
+          }),
+          prisma.monster.count({
+            where: { ownerId: player.id },
+          }),
+        ]);
+
+        if (total === 0) {
+          await interaction.editReply("🐾 You haven't caught any Pals yet.");
+          return;
+        }
+
+        const description = pals.map((pal, index) => {
+          const name = pal.nickname || pal.species;
+          const shiny = pal.shiny ? "✨ " : "";
+
+          return `**${index + 1}.** ${shiny}${name} — Level ${pal.level} (${pal.rarity})`;
+        }).join("\n");
+
+        const embed = new EmbedBuilder()
+          .setColor(0x35b6ff)
+          .setTitle(`🐾 ${player.username}'s Pals`)
+          .setDescription(description)
+          .setFooter({
+            text: `Showing ${pals.length} of ${total} Pals`,
+          });
+
+        await interaction.editReply({ embeds: [embed] });
+        return;
+      }
+
+      // INVENTORY
+      if (interaction.commandName === "inventory") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const inventory = await prisma.player.findUnique({
+          where: { id: player.id },
+        });
+
+        if (!inventory) {
+          await interaction.editReply("Inventory not found.");
+          return;
+        }
+
+        const embed = new EmbedBuilder()
+          .setColor(0x35b6ff)
+          .setTitle(`🎒 ${player.username}'s Inventory`)
+          .addFields(
+            { name: "💰 Coins", value: `${inventory.coins.toLocaleString()}`, inline: true },
+            { name: "Pal Spheres", value: `${inventory.palSpheres}`, inline: true },
+            { name: "Mega Spheres", value: `${inventory.megaSpheres}`, inline: true },
+            { name: "Giga Spheres", value: `${inventory.gigaSpheres}`, inline: true },
+            { name: "Hyper Spheres", value: `${inventory.hyperSpheres}`, inline: true },
+            { name: "Paldium", value: `${inventory.paldium}`, inline: true },
+            { name: "Wood", value: `${inventory.wood}`, inline: true },
+            { name: "Stone", value: `${inventory.stone}`, inline: true },
+            { name: "Training Manual S", value: `${inventory.trainingManualS}`, inline: true },
+            { name: "Training Manual M", value: `${inventory.trainingManualM}`, inline: true },
+            { name: "Training Manual L", value: `${inventory.trainingManualL}`, inline: true },
+            { name: "Training Manual XL", value: `${inventory.trainingManualXL}`, inline: true }
+          );
+
+        await interaction.editReply({ embeds: [embed] });
+        return;
+      }
+
+      // EXPEDITION
+      if (interaction.commandName === "expedition") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const expedition = await prisma.expedition.findUnique({
+          where: { playerId: player.id },
+          include: { monster: true },
+        });
+
+        if (!expedition) {
+          await interaction.editReply(
+            "🚀 You don't currently have an active expedition."
+          );
+          return;
+        }
+
+        const remaining = Math.max(
+          0,
+          expedition.completesAt.getTime() - Date.now()
+        );
+
+        const hours = Math.floor(remaining / 3600000);
+        const minutes = Math.floor((remaining % 3600000) / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+
+        const finished = remaining === 0;
+
+        const embed = new EmbedBuilder()
+          .setColor(finished ? 0x35cc75 : 0x35b6ff)
+          .setTitle("🚀 Expedition Status")
+          .addFields(
+            {
+              name: "Pal",
+              value: `${expedition.monster.shiny ? "✨ " : ""}${expedition.monster.nickname || expedition.monster.species}`,
+              inline: true,
+            },
+            {
+              name: "Difficulty",
+              value: expedition.difficulty,
+              inline: true,
+            },
+            {
+              name: "Status",
+              value: finished ? "Ready to claim!" : "Exploring",
+              inline: true,
+            },
+            {
+              name: "Time Remaining",
+              value: finished ? "Complete!" : `${hours}h ${minutes}m ${seconds}s`,
+              inline: false,
+            }
+          );
+
+        await interaction.editReply({
+          content: finished
+            ? "🎉 Your Pal has returned! Claim the rewards in the game panel."
+            : "",
+          embeds: [embed],
+        });
+        return;
+      }
+
+      // BONUS
+      if (interaction.commandName === "bonus") {
+        await interaction.deferReply({ ephemeral: true });
+
+        const claimed = await prisma.player.updateMany({
+          where: {
+            id: player.id,
+            hasClaimedBonus: false,
+          },
+          data: {
+            hyperSpheres: { increment: 3 },
+            trainingManualS: { increment: 5 },
+            hasClaimedBonus: true,
+          },
+        });
+
+        if (claimed.count === 0) {
+          await interaction.editReply(
+            "🎁 You've already claimed your Pal Community Game bonus!"
+          );
+          return;
+        }
+
         await interaction.editReply(
-          `Your Discord account is already linked to Twitch player ${existingLink.username}.`
+          "🎉 **Bonus successfully claimed!**\n\n" +
+          "🔵 3 Hyper Spheres\n" +
+          "📘 5 Training Manual S\n\n" +
+          "Your rewards have been added to your inventory!"
         );
         return;
       }
 
-
-      const twitchClientId = process.env.TWITCH_CLIENT_ID;
-      const redirectUri = process.env.TWITCH_REDIRECT_URI;
-
-      if (!twitchClientId || !redirectUri) {
-        await interaction.editReply(
-          "Account linking is temporarily unavailable. Please try again later."
-        );
-        return;
-      }
-
-      const state = randomBytes(32).toString("hex");
-      const expiresAt = new Date(Date.now() + LINK_EXPIRY_MS);
-
-      await prisma.twitchLinkSession.deleteMany({
-        where: {
-          OR: [
-            { discordId },
-            { expiresAt: { lt: new Date() } },
-          ],
-        },
-      });
-
-      await prisma.twitchLinkSession.create({
-        data: {
-          state,
-          discordId,
-          expiresAt,
-        },
-      });
-
-      const authorizeUrl = new URL(
-        "https://id.twitch.tv/oauth2/authorize"
-      );
-
-      authorizeUrl.searchParams.set("client_id", twitchClientId);
-      authorizeUrl.searchParams.set("redirect_uri", redirectUri);
-      authorizeUrl.searchParams.set("response_type", "code");
-      authorizeUrl.searchParams.set("state", state);
-
-      await interaction.editReply(
-        [
-          "🔗 **Connect your Twitch account**",
-          "",
-          `[Click here to authorise Twitch](${authorizeUrl.toString()})`,
-          "",
-          "This link expires in 10 minutes and can only be used once.",
-          "Authorise the Twitch account you use to play.",
-        ].join("\n")
-      );
     } catch (error) {
-      console.error("Discord link command failed:", error);
-
-      await interaction.editReply(
-        "❌ I couldn't create your authorisation link. Please try again."
+      console.error(
+        `Discord command failed (${interaction.commandName}):`,
+        error
       );
+
+      const message =
+        "❌ Something went wrong while processing your command. Please try again later.";
+
+      if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({ content: message, embeds: [] }).catch(() => {});
+      } else {
+        await interaction.reply({
+          content: message,
+          ephemeral: true,
+        }).catch(() => {});
+      }
     }
   });
 

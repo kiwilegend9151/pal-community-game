@@ -58,7 +58,6 @@ export function PalCard({
         {pal.shiny && (
           <span className="lucky-star">★ </span>
         )}
-
         {pal.nickname?.trim() || pal.species.trim()}
       </span>
     </button>

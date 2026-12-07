@@ -30,6 +30,7 @@ dailyPeriod String?
   trainingManualXL Int @default(0)
 
   hasClaimedStarter Boolean @default(false)
+  hasClaimedBonus Boolean @default(false)
 
   paldium Int @default(0)
   wood    Int @default(0)

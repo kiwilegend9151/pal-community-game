@@ -884,30 +884,28 @@ return (
         );
 
         return (
-          <article key={manual.name} className="inventory-item">
-            <div className="inventory-item-info">
+          <article key={manual.name} className="shop-item">
+            <div className="shop-item-info">
               <img
                 src={inventoryImage(manual.image)}
                 alt={manual.name}
-                className="inventory-item-image"
+                className="shop-item-image"
               />
               <div>
                 <span>{manual.name}</span>
-                <small>{manual.xp.toLocaleString()} Pal XP each</small>
-                <small>
-                  Total XP: {(quantity * manual.xp).toLocaleString()}
-                </small>
+                <strong>{manual.xp.toLocaleString()} Pal XP</strong>
+                <small>{manual.amount}</small>
               </div>
             </div>
 
             <div className="shop-controls">
-              <strong>Owned: {manual.amount}</strong>
               <input
                 type="number"
                 min="1"
                 max={manual.amount}
                 value={quantity}
                 disabled={manual.amount <= 0 || manualBusy}
+                aria-label={`Quantity of ${manual.name} to use`}
                 onChange={(event) => {
                   const value = Math.min(
                     manual.amount,

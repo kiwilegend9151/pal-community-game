@@ -8,23 +8,35 @@ const palImages = import.meta.glob(
   }
 ) as Record<string, string>;
 
-function normaliseSpeciesName(name: string): string {
+function normaliseName(name: string): string {
   return name
-    .trim()
-    .replace(/[\s_]+/g, "_")
+    .replace(/\.webp$/i, "")
+    .replace(/[-_ ]+/g, "")
     .toLowerCase();
 }
 
 export function getPalImage(species: string): string | undefined {
-  const wantedName = `${normaliseSpeciesName(species)}.webp`;
+  const wantedName = species.trim().toLowerCase();
 
-  const match = Object.entries(palImages).find(([path]) => {
-    const fileName = path.split("/").pop();
+  const entries = Object.entries(palImages);
 
-    return fileName
-      ? normaliseSpeciesName(fileName.replace(/\.webp$/i, "")) + ".webp" === wantedName
-      : false;
+  // First, prefer an exact filename match.
+  const exactMatch = entries.find(([path]) => {
+    const fileName = path.split("/").pop() ?? "";
+    return fileName.replace(/\.webp$/i, "").toLowerCase() === wantedName;
   });
 
-  return match?.[1];
+  if (exactMatch) {
+    return exactMatch[1];
+  }
+
+  // Otherwise, allow spaces, underscores and hyphens to match.
+  const normalisedWanted = normaliseName(wantedName);
+
+  const fallbackMatch = entries.find(([path]) => {
+    const fileName = path.split("/").pop() ?? "";
+    return normaliseName(fileName) === normalisedWanted;
+  });
+
+  return fallbackMatch?.[1];
 }
