@@ -3872,13 +3872,21 @@ if (client) {
     const isHalloweenSpawn =
         isHalloweenEventActive() && isHalloweenPal(monsterTemplate);
 
+    const palTypes = [monsterTemplate.type1, monsterTemplate.type2]
+        .map(type => type?.trim())
+        .filter((type): type is string => Boolean(type));
+
+    const typeText = palTypes.length > 0
+        ? ` | Type: ${palTypes.join(" / ")}`
+        : " | Type: Unknown";
+
     const spawnMessage = isChristmasSpawn
-        ? `🎄 CHRISTMAS EVENT! A jolly ${monster.species.trim()} has appeared! 🎅 ` +
+        ? `🎄 CHRISTMAS EVENT! A jolly ${monster.species.trim()} has appeared! 🎅${typeText} ` +
           `Use !catch, !catch mega, !catch giga, or !catch hyper within 90 seconds!`
         : isHalloweenSpawn
-            ? `🎃 HALLOWEEN EVENT! A spooky ${monster.species.trim()} has appeared! 👻 ` +
+            ? `🎃 HALLOWEEN EVENT! A spooky ${monster.species.trim()} has appeared! 👻${typeText} ` +
               `Use !catch, !catch mega, !catch giga, or !catch hyper within 90 seconds!`
-            : `🐾 A wild${luckyText} ${monster.species.trim()} appeared! ` +
+            : `🐾 A wild${luckyText} ${monster.species.trim()} appeared!${typeText} ` +
               `Use !catch, !catch mega, !catch giga, or !catch hyper within 90 seconds!`;
 
     await client.say(normalizedChannel, spawnMessage);
